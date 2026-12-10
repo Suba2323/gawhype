@@ -77,6 +77,6 @@
         <button type="button" class="auth-dialog-button" id="dialogClose">Continue</button>
     </div>
 </div>
-<script src="js/auth-forms.js" defer></script>
+<script src="js/auth-forms.js?v=20261210-2" defer></script>
 </body>
 </html>

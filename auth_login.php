@@ -44,6 +44,7 @@ try {
 
     if ($signedIn['status'] !== 200 || empty($signedIn['data']['idToken'])) {
         $code = firebaseErrorCode($signedIn);
+        error_log('Firebase sign-in rejected with code: ' . ($code !== '' ? $code : 'UNKNOWN'));
         if (in_array($code, ['API_KEY_INVALID', 'PROJECT_NOT_FOUND', 'CONFIGURATION_NOT_FOUND', 'OPERATION_NOT_ALLOWED'], true)) {
             sendJson([
                 'success' => false,
@@ -77,7 +78,13 @@ try {
         if ($code === 'TOO_MANY_ATTEMPTS_TRY_LATER') {
             sendJson(['success' => false, 'message' => 'Firebase temporarily blocked sign-in attempts. Wait a few minutes and try again.'], 429);
         }
-        sendJson(['success' => false, 'message' => 'Firebase could not sign you in. Check the Firebase settings and try again.'], 401);
+        if ($code === 'USER_DISABLED') {
+            sendJson(['success' => false, 'message' => 'This account has been disabled. Please contact the support team.'], 403);
+        }
+        if ($code === 'MISSING_PASSWORD') {
+            sendJson(['success' => false, 'message' => 'The password was not included in the sign-in request. Refresh the page and enter your password again.'], 422);
+        }
+        sendJson(['success' => false, 'message' => 'The email or password is incorrect. Please check your details and try again.'], 401);
     }
 
     $clear = $conn->prepare('DELETE FROM login_attempts WHERE email = ?');

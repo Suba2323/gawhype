@@ -5,7 +5,7 @@ const dialogClose = document.getElementById('dialogClose');
 let redirectAfterDialog = null;
 let redirectTimer = null;
 
-function showDialog(title, text, { redirect = null } = {}) {
+function showDialog(title, text, { redirect = null, autoRedirect = true } = {}) {
     window.clearTimeout(redirectTimer);
     redirectAfterDialog = redirect;
     dialogTitle.textContent = title;
@@ -13,18 +13,21 @@ function showDialog(title, text, { redirect = null } = {}) {
     dialog.hidden = false;
     dialogClose.focus();
 
-    if (redirect) {
+    if (redirect && autoRedirect) {
         redirectTimer = window.setTimeout(() => window.location.assign(redirect), 1400);
     }
 }
 
 function closeDialog() {
+    window.clearTimeout(redirectTimer);
     dialog.hidden = true;
     if (redirectAfterDialog) {
         window.location.assign(redirectAfterDialog);
         redirectAfterDialog = null;
     }
 }
+
+dialogClose.addEventListener('click', closeDialog);
 
 async function postJson(url, payload) {
     let response;
@@ -102,7 +105,9 @@ function displayError(error, form, preferredField = null) {
     const message = error.message || 'We could not complete your request. Please try again.';
     const lower = message.toLowerCase();
     let field = preferredField;
-    if (!field && /(email|address|account already exists|no firebase account)/.test(lower)) {
+    if (!field && form.id === 'loginForm' && /(email or password|email and password)/.test(lower)) {
+        field = form.querySelector('#loginPassword');
+    } else if (!field && /(email|address|account already exists|no firebase account)/.test(lower)) {
         field = form.querySelector('input[type="email"]');
     } else if (!field && /(password|credential|attempt|locked|sign in)/.test(lower)) {
         field = form.querySelector('input[type="password"]');
@@ -169,7 +174,7 @@ if (registerForm) {
                 email: document.getElementById('registerEmail').value.trim(),
                 password
             });
-            showDialog('Check your email', result.message);
+            showDialog('Check your email', result.message, { redirect: 'login.php', autoRedirect: false });
         } catch (error) {
             displayError(error, registerForm);
         } finally {
