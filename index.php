@@ -1,12 +1,6 @@
 <?php
-require_once __DIR__ . '/config/session.php';
-startAppSession();
-
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
-}
-
+require_once __DIR__ . '/config/access_control.php';
+requireSignedInUser();
 $userName = htmlspecialchars((string) ($_SESSION['user_name'] ?? 'there'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>

@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/config/access_control.php';
+requireGuestUser();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
