@@ -245,3 +245,59 @@ footer {
         text-align: center;
     }
 }
+
+/* Keep the existing pink theme with a consistent, readable form scale. */
+.register-card h2 { font-size: 34px; }
+.subtitle { font-size: 16px; }
+.input-box { padding: 12px 13px; }
+.input-box span { width: 25px; flex: 0 0 25px; text-align: center; font-size: 20px; }
+.input-box input { min-width: 0; font-family: inherit; font-size: 16px; }
+.register-btn { padding: 14px; font-size: 17px; transition: transform .18s ease, box-shadow .18s ease; }
+.register-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px #d0007044; }
+.register-btn:active { transform: translateY(0); }
+.register-btn:disabled { cursor: wait; opacity: .72; }
+.brand h1 { font-size: 36px; }
+.brand p { font-size: 16px; letter-spacing: 1.5px; }
+.tagline h2 { font-size: 24px; }
+.book { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; }
+.logo svg { display: block; width: 62px; height: 62px; margin: auto; }
+.book-icon { display: inline-flex; width: 22px; height: 22px; flex: 0 0 22px; align-items: center; justify-content: center; }
+.book-icon svg { width: 100%; height: 100%; }
+.icon svg { width: 44px; height: 44px; }
+.input-box { transition: border-color .18s ease, box-shadow .18s ease; }
+.input-box:focus-within { border-color: #d20b80; box-shadow: 0 0 0 3px #edc7df80; }
+.input-box .field-icon { display: inline-flex; }
+.field-icon svg { width: 21px; height: 21px; }
+.toggle-password { display: inline-flex; width: 28px; height: 28px; flex: 0 0 28px; align-items: center; justify-content: center; padding: 3px; border: 0; border-radius: 50%; background: transparent; color: #9a4e78; cursor: pointer; transition: color .16s ease, background .16s ease; }
+.toggle-password svg { width: 19px; height: 19px; }
+.toggle-password:hover { background: #ffe4f3; color: #a00060; }
+.toggle-password:focus-visible { outline: 2px solid #d20b80; outline-offset: 2px; }
+.password-hint { margin: -8px 4px 13px; color: #77566b; font-size: 12px; line-height: 1.45; text-align: left; }
+.field-error, .form-error { margin: -8px 5px 12px; color: #b42318; font-size: 13px; line-height: 1.45; text-align: left; }
+.form-error { margin: 12px 4px; }
+.field-error:empty, .form-error:empty { display: none; }
+.register-btn { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.register-btn .button-icon { width: 19px; height: 19px; flex: 0 0 19px; }
+.register-btn.is-loading .button-icon { display: none; }
+.register-btn.is-loading::before { width: 15px; height: 15px; border: 2px solid #ffffff80; border-top-color: #fff; border-radius: 50%; animation: auth-button-spin .7s linear infinite; content: ''; }
+.toggle-password svg[hidden] { display: none !important; }
+@keyframes auth-button-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .register-btn { transition: none; }
+}
+
+@media (max-width: 850px) {
+    .brand h1 { font-size: 29px; }
+    .brand p { font-size: 14px; }
+    .tagline h2 { font-size: 21px; }
+    .book { font-size: 15px; }
+}
+
+@media (max-width: 400px) {
+    .brand h1 { font-size: 26px; }
+    .tagline h2 { font-size: 19px; }
+    .register-card h2 { font-size: 30px; }
+    .input-box { padding: 10px; }
+    .password-hint { font-size: 11px; }
+}

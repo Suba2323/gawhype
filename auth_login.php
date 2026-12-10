@@ -1,0 +1,94 @@
+<?php
+require_once __DIR__ . '/config/firebase_auth.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    sendJson(['success' => false, 'message' => 'Use the login form.'], 405);
+}
+
+$input = readJsonRequest();
+$email = strtolower(trim((string) ($input['email'] ?? '')));
+$password = (string) ($input['password'] ?? '');
+$remember = filter_var($input['remember'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || strlen($password) > 4096) {
+    sendJson(['success' => false, 'message' => 'Enter a valid email and password.'], 422);
+}
+
+try {
+    require_once __DIR__ . '/config/database.php';
+
+    // Expired lockouts start with a fresh count on the next attempt.
+    $cleanup = $conn->prepare('DELETE FROM login_attempts WHERE email = ? AND locked_until IS NOT NULL AND locked_until <= UTC_TIMESTAMP()');
+    $cleanup->bind_param('s', $email);
+    $cleanup->execute();
+    $cleanup->close();
+
+    $check = $conn->prepare('SELECT failed_attempts, GREATEST(TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), locked_until), 0) AS seconds_left FROM login_attempts WHERE email = ?');
+    $check->bind_param('s', $email);
+    $check->execute();
+    $attempt = $check->get_result()->fetch_assoc();
+    $check->close();
+
+    if ($attempt && (int) $attempt['seconds_left'] > 0) {
+        sendJson([
+            'success' => false,
+            'message' => 'Too many incorrect passwords. Try again in ' . (int) $attempt['seconds_left'] . ' seconds.',
+        ], 429);
+    }
+
+    $signedIn = firebaseAuthRequest('accounts:signInWithPassword', [
+        'email' => $email,
+        'password' => $password,
+        'returnSecureToken' => true,
+    ]);
+
+    if ($signedIn['status'] !== 200 || empty($signedIn['data']['idToken'])) {
+        $code = firebaseErrorCode($signedIn);
+        if (in_array($code, ['API_KEY_INVALID', 'PROJECT_NOT_FOUND', 'CONFIGURATION_NOT_FOUND', 'OPERATION_NOT_ALLOWED'], true)) {
+            sendJson([
+                'success' => false,
+                'message' => 'Firebase Authentication is not configured correctly. Please contact the support team.',
+            ], 503);
+        }
+        if (in_array($code, ['INVALID_PASSWORD', 'EMAIL_NOT_FOUND', 'INVALID_LOGIN_CREDENTIALS'], true)) {
+            $record = $conn->prepare(
+                'INSERT INTO login_attempts (email, failed_attempts, locked_until) VALUES (?, 1, NULL) '
+                . 'ON DUPLICATE KEY UPDATE '
+                . 'locked_until = IF(failed_attempts >= 4, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 MINUTE), locked_until), '
+                . 'failed_attempts = failed_attempts + 1'
+            );
+            $record->bind_param('s', $email);
+            $record->execute();
+            $record->close();
+
+            $check = $conn->prepare('SELECT failed_attempts, GREATEST(TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), locked_until), 0) AS seconds_left FROM login_attempts WHERE email = ?');
+            $check->bind_param('s', $email);
+            $check->execute();
+            $attempt = $check->get_result()->fetch_assoc();
+            $check->close();
+
+            if ($attempt && (int) $attempt['seconds_left'] > 0) {
+                sendJson(['success' => false, 'message' => 'Five incorrect password attempts. This account is locked for 5 minutes.'], 429);
+            }
+            $remaining = max(0, 5 - (int) ($attempt['failed_attempts'] ?? 0));
+            sendJson(['success' => false, 'message' => 'Invalid email or password. ' . $remaining . ' attempt(s) remaining before a 5-minute lock.'], 401);
+        }
+
+        if ($code === 'TOO_MANY_ATTEMPTS_TRY_LATER') {
+            sendJson(['success' => false, 'message' => 'Firebase temporarily blocked sign-in attempts. Wait a few minutes and try again.'], 429);
+        }
+        sendJson(['success' => false, 'message' => 'Firebase could not sign you in. Check the Firebase settings and try again.'], 401);
+    }
+
+    $clear = $conn->prepare('DELETE FROM login_attempts WHERE email = ?');
+    $clear->bind_param('s', $email);
+    $clear->execute();
+    $clear->close();
+
+    $user = firebaseUserFromToken((string) $signedIn['data']['idToken']);
+    startFirebaseUserSession($user, $remember);
+    sendJson(['success' => true]);
+} catch (Throwable $error) {
+    error_log('Firebase login error: ' . $error->getMessage());
+    sendJson(['success' => false, 'message' => 'Login is unavailable. Check the Firebase API key, MySQL connection, and PHP OpenSSL/mysqli extensions.'], 503);
+}

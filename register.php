@@ -1,7 +1,3 @@
-
-<?php
-session_start();
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,228 +5,78 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | Women's Research Portal</title>
     <link rel="stylesheet" href="css/register.css">
+    <link rel="stylesheet" href="css/auth-feedback.css">
 </head>
 <body>
 
 <div class="register-container">
-
     <div class="left-section">
         <div class="brand">
-            <div class="logo">📚</div>
+            <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 5-5h29v36H12a5 5 0 0 0-5 5z"/><path d="M7 9v36M16 14h16M16 21h14"/></svg></div>
             <div>
                 <h1>Women's<br>Research Portal</h1>
                 <p>Explore • Learn • Grow</p>
             </div>
         </div>
-
         <div class="tagline">
             <h2>Empowering Women</h2>
-            <h2>Through Knowledge & Research</h2>
+            <h2>Through Knowledge &amp; Research</h2>
         </div>
-
         <div class="books">
-            <div class="book">📖 Research</div>
-            <div class="book">📚 Education</div>
-            <div class="book">🌸 Innovation</div>
-            <div class="book">🎓 Women Empowerment</div>
+            <div class="book"><span class="book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H21v17H5.5A2.5 2.5 0 0 0 3 22.5z"/><path d="M3 5.5v17M7 7h10M7 11h9"/></svg></span><span>Research</span></div>
+            <div class="book"><span class="book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6"/></svg></span><span>Education</span></div>
+            <div class="book"><span class="book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14c-.8.5-1.2 1.2-1.3 2h-4.4c-.1-.6-.5-1.1-1.3-1.5Z"/><path d="M12 2v2M4.9 5l1.4 1.4M19.1 5l-1.4 1.4"/></svg></span><span>Innovation</span></div>
+            <div class="book"><span class="book-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6c0 5.3-8.8 11-8.8 11S3.2 13.9 3.2 8.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.2Z"/><path d="M8 12h8M12 8v8"/></svg></span><span>Women Empowerment</span></div>
         </div>
     </div>
 
     <div class="right-section">
-
-        <!-- REGISTER FORM -->
-        <div class="register-card" id="registerCard">
-
-            <div class="icon">👤</div>
+        <div class="register-card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
             <h2>Register</h2>
             <p class="subtitle">Create your account</p>
 
-            <form id="registerForm">
-
+            <form id="registerForm" novalidate>
                 <div class="input-box">
-                    <span>👤</span>
-                    <input type="text" id="fullname"
-                           placeholder="Full Name" required>
+                    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+                    <input type="email" id="registerEmail" name="email" placeholder="Email Address" autocomplete="email" required>
                 </div>
-
                 <div class="input-box">
-                    <span>✉️</span>
-                    <input type="email" id="email"
-                           placeholder="Email Address" required>
+                    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                    <input type="password" id="registerPassword" name="password" placeholder="Password (at least 8 characters)" minlength="8" autocomplete="new-password" required>
+                    <button type="button" class="toggle-password" data-target="registerPassword" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.5 14.5 0 0 1-3.2 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.6-.8"/></svg>
+                    </button>
                 </div>
-
+                <p class="password-hint">Use 8+ characters with uppercase, lowercase, a number, and a symbol.</p>
                 <div class="input-box">
-                    <span>🔒</span>
-                    <input type="password" id="password"
-                           placeholder="Password" required>
+                    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" minlength="8" autocomplete="new-password" required>
+                    <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.5 14.5 0 0 1-3.2 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.6-.8"/></svg>
+                    </button>
                 </div>
-
-                <div class="input-box">
-                    <span>🔒</span>
-                    <input type="password" id="confirmPassword"
-                           placeholder="Confirm Password" required>
-                </div>
-
-                <button type="submit" class="register-btn">
-                    Send OTP →
-                </button>
-
+                <button type="submit" class="register-btn" id="registerButton"><span data-button-label>Register</span><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </form>
 
-            <div class="or">
-                <span></span> OR <span></span>
-            </div>
-
-            <p class="login-link">
-                Already have an account?
-                <a href="login.php">Login here</a>
-            </p>
+            <div class="or"><span></span> OR <span></span></div>
+            <p class="login-link">Already have an account? <a href="login.php">Login here</a></p>
         </div>
-
-        <!-- OTP VERIFICATION -->
-        <div class="register-card otp-card"
-             id="otpCard" style="display:none;">
-
-            <div class="icon">✉️</div>
-            <h2>OTP Verification</h2>
-            <p class="subtitle">
-                Enter the OTP sent to your email
-            </p>
-
-            <p class="email-message" id="emailMessage"></p>
-
-            <form id="otpForm">
-                <div class="input-box otp-input">
-                    <input type="text"
-                           id="otp"
-                           placeholder="Enter 6-digit OTP"
-                           maxlength="6"
-                           inputmode="numeric"
-                           pattern="[0-9]{6}"
-                           required>
-                </div>
-
-                <button type="submit" class="register-btn">
-                    Verify OTP ✓
-                </button>
-            </form>
-
-            <button type="button" class="resend-btn"
-                    id="resendBtn">
-                Resend OTP
-            </button>
-
-            <button type="button" class="back-btn"
-                    id="backBtn">
-                ← Back to Register
-            </button>
-        </div>
-
     </div>
 </div>
 
-<footer>
-    <p>© 2026 Women's Research Portal. All Rights Reserved.</p>
-    <p>Research Today... A Better Tomorrow... ♡</p>
-</footer>
-
-
-<script>
-const registerForm = document.getElementById('registerForm');
-const otpForm = document.getElementById('otpForm');
-
-registerForm.addEventListener('submit', async function(e) {
-    e.preventDefault();
-
-    const password = document.getElementById('password').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
-
-    if (password !== confirmPassword) {
-        alert('Passwords do not match!');
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append('fullname', document.getElementById('fullname').value);
-    formData.append('email', document.getElementById('email').value);
-    formData.append('password', password);
-
-    const button = registerForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    button.textContent = 'Sending OTP...';
-
-    try {
-        const response = await fetch('send_otp.php', {
-            method: 'POST',
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            document.getElementById('emailMessage').textContent =
-                'OTP sent to: ' + document.getElementById('email').value;
-
-            document.getElementById('registerCard').style.display = 'none';
-            document.getElementById('otpCard').style.display = 'block';
-        } else {
-            alert(result.message);
-        }
-
-    } catch (error) {
-        alert('Error sending OTP. Check your PHP files.');
-    } finally {
-        button.disabled = false;
-        button.textContent = 'Send OTP →';
-    }
-});
-
-otpForm.addEventListener('submit', async function(e) {
-    e.preventDefault();
-
-    const formData = new FormData();
-    formData.append('otp', document.getElementById('otp').value);
-
-    try {
-        const response = await fetch('verify_otp.php', {
-            method: 'POST',
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            const completeResponse = await fetch('complete_register.php', {
-                method: 'POST'
-            });
-
-            const completeResult = await completeResponse.json();
-
-            if (completeResult.success) {
-                alert('Registration successful!');
-                window.location.href = 'login.php';
-            } else {
-                alert(completeResult.message);
-            }
-        } else {
-            alert(result.message);
-        }
-
-    } catch (error) {
-        alert('OTP verification error. Please try again.');
-    }
-});
-
-document.getElementById('backBtn').addEventListener('click', function() {
-    document.getElementById('otpCard').style.display = 'none';
-    document.getElementById('registerCard').style.display = 'block';
-});
-
-document.getElementById('resendBtn').addEventListener('click', function() {
-    alert('Please register again to request a new OTP.');
-});
-</script>
-
-
+<div class="auth-dialog" id="authDialog" hidden>
+    <div class="auth-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
+        <div class="auth-dialog-icon" aria-hidden="true">
+            <svg id="dialogSuccessIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+        </div>
+        <h2 id="dialogTitle">Notice</h2>
+        <p id="dialogMessage"></p>
+        <button type="button" class="auth-dialog-button" id="dialogClose">Continue</button>
+    </div>
+</div>
+<script src="js/auth-forms.js" defer></script>
 </body>
 </html>

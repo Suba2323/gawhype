@@ -1,6 +1,7 @@
 # Sensitive configuration
 .env
 .env.*
+!.env.example
 
 # Temporary files
 *.log

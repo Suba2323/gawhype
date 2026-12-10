@@ -227,3 +227,84 @@ footer {
         align-items: flex-start;
     }
 }
+
+.forgot-password {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #d20b80;
+    cursor: pointer;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.forgot-password:hover {
+    color: #a00060;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.forgot-password:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+/* Keep the existing pink theme while keeping auth controls easy to scan. */
+.login-card h2 { font-size: 38px; }
+.subtitle { font-size: 16px; }
+.input-box { padding: 12px 15px; }
+.input-box span { width: 25px; flex: 0 0 25px; text-align: center; font-size: 20px; }
+.input-box input { min-width: 0; font-family: inherit; font-size: 16px; }
+.options { font-size: 14px; }
+.options label { display: inline-flex; align-items: center; gap: 7px; }
+.options input[type="checkbox"] { accent-color: #d20b80; }
+.login-btn { padding: 15px; font-size: 18px; transition: transform .18s ease, box-shadow .18s ease; }
+.login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px #d0007044; }
+.login-btn:active { transform: translateY(0); }
+.login-btn:disabled { cursor: wait; opacity: .72; }
+.register { font-size: 15px; }
+.brand h1 { font-size: 36px; }
+.brand p { font-size: 16px; letter-spacing: 1.5px; }
+.tagline h2 { font-size: 24px; }
+.book { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; }
+.logo svg { display: block; width: 62px; height: 62px; margin: auto; }
+.book-icon { display: inline-flex; width: 22px; height: 22px; flex: 0 0 22px; align-items: center; justify-content: center; }
+.book-icon svg { width: 100%; height: 100%; }
+.lock-icon svg { width: 48px; height: 48px; }
+.input-box { transition: border-color .18s ease, box-shadow .18s ease; }
+.input-box:focus-within { border-color: #d20b80; box-shadow: 0 0 0 3px #edc7df80; }
+.input-box .field-icon { display: inline-flex; }
+.field-icon svg { width: 21px; height: 21px; }
+.toggle-password { display: inline-flex; width: 28px; height: 28px; flex: 0 0 28px; align-items: center; justify-content: center; padding: 3px; border: 0; border-radius: 50%; background: transparent; color: #9a4e78; cursor: pointer; transition: color .16s ease, background .16s ease; }
+.toggle-password svg { width: 19px; height: 19px; }
+.toggle-password:hover { background: #ffe4f3; color: #a00060; }
+.toggle-password:focus-visible { outline: 2px solid #d20b80; outline-offset: 2px; }
+.options label { font-size: 14px; }
+.auth-dialog-card { font-family: 'Segoe UI', Arial, sans-serif; }
+.login-card { max-width: 460px; padding: 38px 34px; }
+.login-btn { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.login-btn .button-icon { width: 19px; height: 19px; flex: 0 0 19px; }
+.login-btn.is-loading .button-icon { display: none; }
+.login-btn.is-loading::before { width: 15px; height: 15px; border: 2px solid #ffffff80; border-top-color: #fff; border-radius: 50%; animation: auth-button-spin .7s linear infinite; content: ''; }
+.toggle-password svg[hidden] { display: none !important; }
+@keyframes auth-button-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .login-btn, .forgot-password { transition: none; }
+}
+
+@media (max-width: 850px) {
+    .brand h1 { font-size: 30px; }
+    .brand p { font-size: 14px; }
+    .tagline h2 { font-size: 22px; }
+    .book { font-size: 15px; }
+}
+
+@media (max-width: 400px) {
+    .brand h1 { font-size: 27px; }
+    .tagline h2 { font-size: 20px; }
+    .login-card h2 { font-size: 32px; }
+    .login-card { padding: 27px 18px; }
+    .input-box { padding: 11px; }
+}

@@ -15,6 +15,9 @@
         <a href="learning.php">Learning</a>
         <a href="involved.php">Get Involved</a>
         <a href="about.php">About Us</a>
+        <?php if (!empty($_SESSION['user_id'])): ?>
+            <a href="logout.php">Log out</a>
+        <?php endif; ?>
     </nav>
 
     <button class="follow-btn">Follow</button>
