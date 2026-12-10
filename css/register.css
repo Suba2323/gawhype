@@ -1,0 +1,247 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ffe0f1, #f8a6d5);
+    min-height: 100vh;
+}
+
+.register-container {
+    display: flex;
+    min-height: 90vh;
+    align-items: center;
+    padding: 40px;
+    gap: 35px;
+}
+
+.left-section,
+.right-section {
+    flex: 1;
+}
+
+.left-section {
+    text-align: center;
+    color: #a00060;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.logo {
+    font-size: 75px;
+}
+
+.brand h1 {
+    font-size: 38px;
+    line-height: 1.1;
+}
+
+.brand p {
+    margin-top: 12px;
+    font-size: 18px;
+    letter-spacing: 3px;
+}
+
+.tagline {
+    margin: 45px 0;
+    font-family: Georgia, serif;
+    font-style: italic;
+}
+
+.tagline h2 {
+    font-size: 25px;
+    margin: 10px;
+}
+
+.books {
+    max-width: 380px;
+    margin: auto;
+}
+
+.book {
+    background: linear-gradient(90deg, #ec168b, #bd126b);
+    color: white;
+    padding: 15px;
+    margin: 9px;
+    border-radius: 8px;
+    font-size: 19px;
+    font-weight: bold;
+    box-shadow: 0 5px 12px #bd126b44;
+}
+
+.right-section {
+    display: flex;
+    justify-content: center;
+}
+
+.register-card {
+    background: rgba(255,255,255,0.95);
+    width: 100%;
+    max-width: 520px;
+    padding: 35px;
+    border-radius: 28px;
+    text-align: center;
+    border: 2px solid #f6b1d8;
+    box-shadow: 0 15px 40px #b0006040;
+}
+
+.icon {
+    font-size: 48px;
+    margin-bottom: 8px;
+}
+
+.register-card h2 {
+    color: #a00060;
+    font-size: 40px;
+}
+
+.subtitle {
+    color: #53304c;
+    font-size: 17px;
+    margin: 8px 0 22px;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    border: 2px solid #edc7df;
+    border-radius: 16px;
+    padding: 13px;
+    margin: 14px 0;
+    gap: 12px;
+}
+
+.input-box span {
+    font-size: 21px;
+}
+
+.input-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+}
+
+.register-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 35px;
+    background: linear-gradient(90deg, #df1689, #c90070);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.register-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #d0007044;
+}
+
+.or {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+    font-weight: bold;
+}
+
+.or span {
+    flex: 1;
+    height: 2px;
+    background: #f3c5df;
+}
+
+.login-link {
+    font-size: 16px;
+}
+
+.login-link a {
+    color: #d20b80;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.email-message {
+    background: #ffe4f3;
+    color: #a00060;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
+}
+
+.otp-input input {
+    text-align: center;
+    letter-spacing: 8px;
+    font-size: 23px;
+}
+
+.resend-btn,
+.back-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border: 2px solid #e82c9b;
+    border-radius: 30px;
+    background: white;
+    color: #a00060;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.back-btn {
+    border: none;
+    background: transparent;
+}
+
+footer {
+    background: linear-gradient(90deg, #d81783, #b80065);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+@media (max-width: 850px) {
+    .register-container {
+        flex-direction: column;
+        padding: 25px 15px;
+    }
+
+    .brand h1 {
+        font-size: 29px;
+    }
+
+    .tagline {
+        margin: 30px 0;
+    }
+
+    .tagline h2 {
+        font-size: 21px;
+    }
+
+    .register-card {
+        padding: 25px 18px;
+    }
+
+    footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
