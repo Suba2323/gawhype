@@ -165,11 +165,11 @@ if (registerForm) {
         const button = document.getElementById('registerButton');
         setBusy(button, true, 'Creating account');
         try {
-            await postJson('auth_register.php', {
+            const result = await postJson('auth_register.php', {
                 email: document.getElementById('registerEmail').value.trim(),
                 password
             });
-            showDialog('Account created', 'Your account is ready. Taking you to the site now.', { redirect: 'index.php' });
+            showDialog('Check your email', result.message);
         } catch (error) {
             displayError(error, registerForm);
         } finally {

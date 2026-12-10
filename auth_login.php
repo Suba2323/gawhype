@@ -86,6 +86,12 @@ try {
     $clear->close();
 
     $user = firebaseUserFromToken((string) $signedIn['data']['idToken']);
+    if (empty($user['emailVerified'])) {
+        sendJson([
+            'success' => false,
+            'message' => 'Please confirm your email using the link Firebase sent you before logging in. Check your inbox and spam folder.',
+        ], 403);
+    }
     startFirebaseUserSession($user, $remember);
     sendJson(['success' => true]);
 } catch (Throwable $error) {

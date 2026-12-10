@@ -48,9 +48,23 @@ try {
         sendJson(['success' => false, 'message' => $message], 400);
     }
 
-    $user = firebaseUserFromToken((string) $created['data']['idToken']);
-    startFirebaseUserSession($user);
-    sendJson(['success' => true]);
+    $verification = firebaseAuthRequest('accounts:sendOobCode', [
+        'requestType' => 'VERIFY_EMAIL',
+        'idToken' => (string) $created['data']['idToken'],
+    ]);
+
+    if ($verification['status'] !== 200) {
+        error_log('Firebase verification email failed: ' . firebaseErrorCode($verification));
+        sendJson([
+            'success' => true,
+            'message' => 'Your account was created, but we could not send the confirmation email. Please contact the support team for help.',
+        ]);
+    }
+
+    sendJson([
+        'success' => true,
+        'message' => 'Your account is ready. Check your inbox and spam folder for the Firebase confirmation email, then confirm your address before logging in.',
+    ]);
 } catch (Throwable $error) {
     error_log('Firebase registration error: ' . $error->getMessage());
     sendJson(['success' => false, 'message' => 'Registration is unavailable. Check the Firebase API key and PHP OpenSSL extension.'], 503);
