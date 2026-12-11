@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config/access_control.php';
 requireSignedInUser();
@@ -8,51 +7,52 @@ requireSignedInUser();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Articles - GAWHYPE</title>
+    <title>Articles | GAWHYPE</title>
+    <meta name="description" content="Read thoughtful articles on women's health, nutrition, mental wellbeing, and preventive care.">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <?php include 'header.php'; ?>
 
-<nav>
-    <a href="index.php">Home</a>
-    <a href="topics.php">Topics</a>
-    <a href="articles.php">Articles</a>
-    <a href="resources.php">Resources</a>
-</nav>
-
-<main>
-    <h1>Women's Health Articles</h1>
-
-    <div class="card-container">
-
-        <div class="card">
-            <h3>Understanding Menstrual Health</h3>
-            <p>Learn about menstrual cycles and common health concerns.</p>
+<main class="page-main">
+    <section class="page-hero" aria-labelledby="articles-title">
+        <div class="page-hero-inner">
+            <p class="page-eyebrow">Articles</p>
+            <h1 id="articles-title">Stories and insights for <em>your wellbeing</em></h1>
+            <p>Thoughtful reads on women's health, written to inform, comfort, and empower you with knowledge you can use.</p>
         </div>
+    </section>
 
-        <div class="card">
-            <h3>Importance of Nutrition</h3>
-            <p>Discover the importance of balanced nutrition.</p>
+    <section class="content-section" aria-label="Articles">
+        <div class="card-grid">
+            <article class="card">
+                <div class="card-icon rose" aria-hidden="true">&#128214;</div>
+                <h2>Understanding menstrual health</h2>
+                <p>Learn what's typical in a menstrual cycle, common concerns to watch for, and when to reach out for support.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon sage" aria-hidden="true">&#129367;</div>
+                <h2>The importance of nutrition</h2>
+                <p>See how balanced meals and small daily choices can support your energy, mood, and overall health.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon lilac" aria-hidden="true">&#127769;</div>
+                <h2>Caring for mental wellbeing</h2>
+                <p>Explore gentle, practical ways to manage stress and build habits that protect your emotional health.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon teal" aria-hidden="true">&#128203;</div>
+                <h2>Preventive healthcare, made clear</h2>
+                <p>Understand the value of regular checkups and simple preventive steps that help you stay well.</p>
+            </article>
         </div>
-
-        <div class="card">
-            <h3>Mental Wellbeing</h3>
-            <p>Understand emotional wellbeing and stress management.</p>
-        </div>
-
-        <div class="card">
-            <h3>Preventive Healthcare</h3>
-            <p>Learn about regular health checkups and prevention.</p>
-        </div>
-
-    </div>
+    </section>
 </main>
 
-<footer>
-    <p>&copy; 2026 GAWHYPE. All Rights Reserved.</p>
-</footer>
 <?php include 'footer.php'; ?>
 </body>
 </html>
