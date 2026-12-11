@@ -1,3 +1,16 @@
+# Block dotfiles (.env, .gitignore, etc.)
 <FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Block SCM / CI metadata directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^\.git(/|$) - [F,L]
+    RewriteRule ^\.github(/|$) - [F,L]
+</IfModule>
+
+# Block database dumps and temporary diagnostics
+<FilesMatch "^(database\.sql|_diag.*\.php)$">
     Require all denied
 </FilesMatch>
