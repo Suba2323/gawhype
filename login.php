@@ -10,11 +10,27 @@ requireGuestUser();
     <title>Login | Women's Research Portal</title>
     <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/auth-feedback.css">
+    <link rel="stylesheet" href="css/auth-left.css">
 </head>
 <body>
 
 <div class="login-container">
     <div class="left-section">
+        <div class="auth-left-art" aria-hidden="true">
+            <svg viewBox="0 0 360 360" fill="none" focusable="false">
+                <circle cx="200" cy="150" r="120" stroke="#f3a8cf" stroke-width="2" stroke-dasharray="6 10"/>
+                <circle cx="200" cy="150" r="88" stroke="#f7c3dd" stroke-width="2"/>
+                <path d="M200 200c-30-22-48-38-48-56a23 23 0 0 1 48-12 23 23 0 0 1 48 12c0 18-18 34-48 56Z" fill="#f9cbe6" opacity=".8"/>
+                <path d="M160 150h24l8-16 12 32 10-24 7 8h21" stroke="#d20b80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M96 250c-18-6-26-22-18-38 16 2 28 14 32 30-4 4-8 6-14 8Z" fill="#f3a8cf"/>
+                <path d="M304 250c18-6 26-22 18-38-16 2-28 14-32 30 4 4 8 6 14 8Z" fill="#f3a8cf"/>
+                <circle cx="90" cy="90" r="6" fill="#ff9ed4"/>
+                <circle cx="300" cy="80" r="4" fill="#ff9ed4"/>
+                <circle cx="320" cy="180" r="6" fill="#f7c3dd"/>
+                <path d="M70 150l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ff9ed4"/>
+            </svg>
+        </div>
+        <span class="left-eyebrow">Women's Health &amp; Wellbeing</span>
         <div class="brand">
             <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 5-5h29v36H12a5 5 0 0 0-5 5z"/><path d="M7 9v36M16 14h16M16 21h14"/></svg></div>
             <div>
