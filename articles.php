@@ -13,7 +13,7 @@ requireSignedInUser();
 </head>
 <body>
 
-<?php include include 'header.php'; ?>
+<?php include 'header.php'; ?>
 
 <nav>
     <a href="index.php">Home</a>

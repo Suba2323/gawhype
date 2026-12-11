@@ -15,7 +15,7 @@ requireSignedInUser();
 </head>
 <body>
 
-<?php include include 'header.php'; ?>
+<?php include 'header.php'; ?>
 
 <section class="learning-hero">
 

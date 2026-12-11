@@ -13,7 +13,7 @@ requireSignedInUser();
 </head>
 <body>
 
-<?php include include 'header.php'; ?>
+<?php include 'header.php'; ?>
 <section class="research-hero">
 
     <h1>Research & Evidence</h1>
