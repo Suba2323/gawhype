@@ -22,7 +22,7 @@ function loadEnvFile(): void
         [$name, $value] = explode('=', $line, 2);
         $name = trim($name);
         $value = trim($value);
-        if ($name === '' || getenv($name) !== false) {
+        if ($name === '' || getenv($name) !== false || isset($_ENV[$name])) {
             continue;
         }
 
@@ -38,6 +38,9 @@ function loadEnvFile(): void
 function envValue(string $name, string $default = ''): string
 {
     loadEnvFile();
+    if (isset($_ENV[$name])) {
+        return (string) $_ENV[$name];
+    }
     $value = getenv($name);
     return $value === false ? $default : $value;
 }
