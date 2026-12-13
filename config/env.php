@@ -56,7 +56,18 @@ function appErrorLogPath(): ?string
 }
 
 loadEnvFile();
-if (($errorLogPath = appErrorLogPath()) !== null) {
-    ini_set('error_log', $errorLogPath);
+if (appErrorLogPath() !== null) {
+    ini_set('error_log', appErrorLogPath());
     ini_set('log_errors', '1');
+
+    if (isset($_SERVER['REQUEST_METHOD']) && !defined('APP_SKIP_REQUEST_LOG')) {
+        register_shutdown_function(static function (): void {
+            $status = http_response_code() ?: 200;
+            $method = preg_replace('/[^A-Z]/', '', substr($_SERVER['REQUEST_METHOD'], 0, 16));
+            $path = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
+            $path = preg_replace('/[\x00-\x1F\x7F]/', '', substr($path, 0, 512));
+            $elapsed = max(0, (int) round((microtime(true) - ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true))) * 1000));
+            error_log(sprintf('HTTP %d %s %s (%d ms)', $status, $method, $path, $elapsed));
+        });
+    }
 }

@@ -1267,6 +1267,27 @@ code {
     margin-inline: auto;
 }
 
+.server-log-sign-in {
+    width: min(100%, 440px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--shadow-strong);
+}
+
+.server-log-sign-in h1 {
+    margin: 0;
+    color: var(--plum);
+    font-size: clamp(22px, 5vw, 28px);
+    letter-spacing: -0.02em;
+}
+
+.server-log-older {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
 .server-log-summary .summary-tile {
     text-decoration: none;
 }
