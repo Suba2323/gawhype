@@ -6,6 +6,7 @@
 **/.env.*
 *.sql
 **/*.sql
+!database_schema.sql
 **/*.log
 **/*.tmp
 **/*.pem

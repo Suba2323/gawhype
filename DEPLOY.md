@@ -58,3 +58,7 @@ Create a Coolify project named **GAWHYPE** and add the Git repository as a **Doc
 Set `FIREBASE_API_KEY` and optionally `ADMIN_EMAILS` in the resource's runtime environment. Coolify generates `SERVICE_PASSWORD_64_GAWHYPEDB`, `SERVICE_PASSWORD_64_GAWHYPEROOT`, and `SERVICE_PASSWORD_GAWHYPELOG`. The last value is the password for the default `admin` sign-in at `/server/log`. Set `SERVER_LOG_USERNAME` to use a different username.
 
 MySQL initializes `gawype_db` using `database_schema.sql` when its data volume is created. The web service waits for the schema and connects over the private Compose network. The stack stores database data and application logs in named volumes. Import an existing database backup if the new site needs production users, videos, or application settings.
+
+## Check or create database tables
+
+Set a random `APP_MIGRATION_KEY` in the application’s runtime environment and redeploy. Open `/admin/migrations.php` over HTTPS and enter the key. The page shows the active database and the status of each required table. Select **Create missing tables** to apply the table definitions from `database_schema.sql`. This operation preserves existing tables and records. Use a data migration or backup import for existing records. Remove `APP_MIGRATION_KEY` and redeploy when the page is no longer needed.

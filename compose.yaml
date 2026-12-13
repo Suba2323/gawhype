@@ -18,6 +18,7 @@ services:
       DB_PASSWORD: "${SERVICE_PASSWORD_64_GAWHYPEDB:?Set the database password}"
       FIREBASE_API_KEY: "${FIREBASE_API_KEY:?Set the Firebase API key}"
       ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      APP_MIGRATION_KEY: "${APP_MIGRATION_KEY:-}"
       SERVER_LOG_USERNAME: "${SERVER_LOG_USERNAME:-admin}"
       SERVER_LOG_PASSWORD: "${SERVICE_PASSWORD_GAWHYPELOG:?Set the server log password}"
     volumes:

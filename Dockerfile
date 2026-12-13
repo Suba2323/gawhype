@@ -9,6 +9,9 @@ RUN docker-php-ext-install mysqli \
 COPY docker/apache.conf /etc/apache2/conf-available/gawhype.conf
 RUN a2enconf gawhype
 
+COPY database_schema.sql /usr/local/share/gawhype/database_schema.sql
+ENV APP_DATABASE_SCHEMA_FILE=/usr/local/share/gawhype/database_schema.sql
+
 WORKDIR /var/www/html
 COPY .htaccess *.php ./
 COPY admin/ admin/

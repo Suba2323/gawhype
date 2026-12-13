@@ -1262,12 +1262,14 @@ code {
 }
 
 /* Server logs */
-.server-log-main {
+.server-log-main,
+.migration-main {
     width: min(100%, 1120px);
     margin-inline: auto;
 }
 
-.server-log-sign-in {
+.server-log-sign-in,
+.migration-sign-in {
     width: min(100%, 440px);
     border: 1px solid var(--line);
     border-radius: 24px;
@@ -1275,7 +1277,8 @@ code {
     box-shadow: var(--shadow-strong);
 }
 
-.server-log-sign-in h1 {
+.server-log-sign-in h1,
+.migration-sign-in h1 {
     margin: 0;
     color: var(--plum);
     font-size: clamp(22px, 5vw, 28px);
@@ -1286,6 +1289,26 @@ code {
     display: flex;
     justify-content: center;
     margin-top: 16px;
+}
+
+.migration-table-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.migration-table-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.migration-table-list code {
+    font-size: 13px;
 }
 
 .server-log-summary .summary-tile {
