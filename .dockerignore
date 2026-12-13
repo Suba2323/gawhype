@@ -7,6 +7,7 @@
 *.sql
 **/*.sql
 !database_schema.sql
+!database/migrations/*.sql
 **/*.log
 **/*.tmp
 **/*.pem

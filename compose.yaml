@@ -37,7 +37,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database_schema.sql:/docker-entrypoint-initdb.d/01-gawhype.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" --execute='SELECT 1 FROM login_attempts LIMIT 1'"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" --execute='SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 12

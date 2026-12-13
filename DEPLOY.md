@@ -57,8 +57,14 @@ Create a Coolify project named **GAWHYPE** and add the Git repository as a **Doc
 
 Set `FIREBASE_API_KEY` and optionally `ADMIN_EMAILS` in the resource's runtime environment. Coolify generates `SERVICE_PASSWORD_64_GAWHYPEDB`, `SERVICE_PASSWORD_64_GAWHYPEROOT`, and `SERVICE_PASSWORD_GAWHYPELOG`. The last value is the password for the default `admin` sign-in at `/server/log`. Set `SERVER_LOG_USERNAME` to use a different username.
 
-MySQL initializes `gawype_db` using `database_schema.sql` when its data volume is created. The web service waits for the schema and connects over the private Compose network. The stack stores database data and application logs in named volumes. Import an existing database backup if the new site needs production users, videos, or application settings.
+MySQL initializes `gawype_db` using `database_schema.sql` when its data volume is created. The web service waits for MySQL and connects over the private Compose network. The stack stores database data and application logs in named volumes. Import an existing database backup if the new site needs production users, videos, or application settings.
 
-## Check or create database tables
+## Automatic database migrations
 
-Set a random `APP_MIGRATION_KEY` in the application’s runtime environment and redeploy. Open `/admin/migrations.php` over HTTPS and enter the key. The page shows the active database and the status of each required table. Select **Create missing tables** to apply the table definitions from `database_schema.sql`. This operation preserves existing tables and records. Use a data migration or backup import for existing records. Remove `APP_MIGRATION_KEY` and redeploy when the page is no longer needed.
+Every Coolify deployment using the repository's Dockerfile or Docker Compose starts by running `php scripts/migrate.php` before Apache. The first run creates missing initial tables in the database configured by `DB_NAME`. Create the database itself in Coolify when using standalone MySQL.
+
+Add later changes under `database/migrations/` using a timestamp and a short name, for example `20261214103000_add_video_duration.sql`. Commit the file to the deployment branch and redeploy. The runner applies pending files in order and tracks completed versions and file checksums in `schema_migrations`. The app's database user needs permission for the statements in the migration, such as `CREATE` and `ALTER`.
+
+Read **Runtime Logs** for the migration result. Apache waits for migrations to finish. If a file fails after making changes, the next startup reports the unfinished version. Inspect the changes already made and complete or restore them before updating its migration record and redeploying. Use a backup before deploying changes that affect existing data.
+
+The optional `/admin/migrations.php` page still shows the original required tables when `APP_MIGRATION_KEY` is configured. Automatic migrations run without a migration key.

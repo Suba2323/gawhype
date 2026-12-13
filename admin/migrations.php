@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../config/database_schema.php';
 
 $migrationKey = envValue('APP_MIGRATION_KEY');
 $access = $_SESSION['database_migration_access'] ?? [];
@@ -50,13 +51,7 @@ session_write_close();
 
 if ($unlocked) {
     try {
-        $schemaPath = envValue('APP_DATABASE_SCHEMA_FILE', dirname(__DIR__) . '/database_schema.sql');
-        $schema = is_readable($schemaPath) ? file_get_contents($schemaPath) : false;
-        // Only use table definitions. The database selection and seed data stay outside this operation.
-        if ($schema === false || !preg_match_all('/^CREATE TABLE IF NOT EXISTS ([a-z_][a-z0-9_]*)[ \t]*\([\s\S]*?^\)[^;\r\n]*;/mi', $schema, $definitions)) {
-            throw new RuntimeException('Database table definitions are unavailable.');
-        }
-        $tables = array_combine($definitions[1], $definitions[0]);
+        $tables = appInitialTableDefinitions();
 
         require_once __DIR__ . '/../config/database.php';
         $databaseName = (string) $conn->query('SELECT DATABASE()')->fetch_row()[0];
