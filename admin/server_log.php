@@ -15,7 +15,8 @@ require_once __DIR__ . '/includes/server_log.php';
 adminRequireServerLogCredentials();
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$entries = adminReadServerLog(appErrorLogPath());
+$logPath = appErrorLogPath();
+$entries = $logPath === null ? [] : adminReadServerLog($logPath);
 $q = is_string($_GET['q'] ?? null) ? trim(substr($_GET['q'], 0, 200)) : '';
 $level = is_string($_GET['level'] ?? null) ? $_GET['level'] : '';
 $level = isset(SERVER_LOG_LEVELS[$level]) ? $level : '';
@@ -63,7 +64,11 @@ $visibleEntries = array_slice($matches, ($page - 1) * ADMIN_PER_PAGE, ADMIN_PER_
     </div>
 </div>
 
-<?php if ($entries === null): ?>
+<?php if ($logPath === null): ?>
+    <div class="admin-flash admin-flash-info" role="status">
+        <span>Log capture is disabled. Set <code>APP_ERROR_LOG=true</code> to enable it.</span>
+    </div>
+<?php elseif ($entries === null): ?>
     <div class="admin-flash admin-flash-error" role="alert">
         <span>The PHP log could not be read. Check that PHP has permission to write to and read from the configured log location.</span>
     </div>

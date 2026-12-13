@@ -45,6 +45,6 @@ Runs on every push to `prod` (or manually via **Actions → Deploy to production
 
 Open `/server_log` or choose **Server logs** in the admin sidebar. In a subdirectory installation such as XAMPP, open `/gawhype/server_log`. The shortcut requires Apache's rewrite module. The viewer is also available at `admin/server_log.php`.
 
-The browser prompts for separate server-log credentials. Set `SERVER_LOG_USERNAME` and `SERVER_LOG_PASSWORD_HASH` in the server's `.env` file. Use a PHP `password_hash` value for the password and serve the viewer over HTTPS on production.
+The browser prompts for separate server-log credentials. Set `SERVER_LOG_USERNAME` and `SERVER_LOG_PASSWORD` in the server's `.env` file and serve the viewer over HTTPS on production.
 
-GAWHYPE sends PHP errors and application messages to `config/gawhype-error.log` after its configuration loads. Apache blocks direct requests to the file. If PHP cannot write to the default location, set `APP_ERROR_LOG` to an absolute path outside the web root with a directory writable by PHP. File rotation is managed on the server.
+Set `APP_ERROR_LOG=true` to capture PHP errors and application messages in `config/gawhype-error.log` after the application configuration loads. Apache blocks direct requests to the file. Use `false` to disable capture or set an absolute path outside the web root with a directory writable by PHP. File rotation is managed on the server.

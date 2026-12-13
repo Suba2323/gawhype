@@ -15,16 +15,15 @@ function adminRequireServerLogCredentials(): void
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     $username = envValue('SERVER_LOG_USERNAME', 'admin');
-    $passwordHash = envValue('SERVER_LOG_PASSWORD_HASH');
-    if ($username === '' || (password_get_info($passwordHash)['algo'] ?? null) === null) {
+    $password = envValue('SERVER_LOG_PASSWORD');
+    if ($username === '' || $password === '') {
         http_response_code(503);
         exit('Server log sign-in is not configured.');
     }
 
     $suppliedUser = $_SERVER['PHP_AUTH_USER'] ?? '';
     $suppliedPassword = $_SERVER['PHP_AUTH_PW'] ?? '';
-    if ($suppliedUser !== '' && strlen($suppliedPassword) <= 72
-        && password_verify($suppliedPassword, $passwordHash) && hash_equals($username, $suppliedUser)) {
+    if (hash_equals($username, $suppliedUser) && hash_equals($password, $suppliedPassword)) {
         return;
     }
 
