@@ -1,0 +1,18 @@
+FROM php:8.4-apache
+
+RUN docker-php-ext-install mysqli \
+    && a2enmod rewrite \
+    && install -d -o www-data -g www-data -m 0750 /var/log/gawhype \
+    && install -o www-data -g www-data -m 0640 /dev/null /var/log/gawhype/error.log \
+    && printf 'display_errors=Off\nlog_errors=On\n' > /usr/local/etc/php/conf.d/gawhype.ini
+
+COPY docker/apache.conf /etc/apache2/conf-available/gawhype.conf
+RUN a2enconf gawhype
+
+WORKDIR /var/www/html
+COPY .htaccess *.php ./
+COPY admin/ admin/
+COPY config/ config/
+COPY css/ css/
+COPY js/ js/
+COPY vendor/ vendor/

@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    expose:
+      - "80"
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SERVICE_FQDN_WEB_80: "${SERVICE_FQDN_WEB_80:-}"
+      APP_ENV: prod
+      APP_ERROR_LOG: /var/log/gawhype/error.log
+      DB_HOST: database
+      DB_PORT: "3306"
+      DB_NAME: gawype_db
+      DB_USER: gawhype
+      DB_PASSWORD: "${SERVICE_PASSWORD_64_GAWHYPEDB:?Set the database password}"
+      FIREBASE_API_KEY: "${FIREBASE_API_KEY:?Set the Firebase API key}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      SERVER_LOG_USERNAME: "${SERVER_LOG_USERNAME:-admin}"
+      SERVER_LOG_PASSWORD: "${SERVICE_PASSWORD_GAWHYPELOG:?Set the server log password}"
+    volumes:
+      - web_logs:/var/log/gawhype
+
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: gawype_db
+      MYSQL_USER: gawhype
+      MYSQL_PASSWORD: "${SERVICE_PASSWORD_64_GAWHYPEDB:?Set the database password}"
+      MYSQL_ROOT_PASSWORD: "${SERVICE_PASSWORD_64_GAWHYPEROOT:?Set the database root password}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database_schema.sql:/docker-entrypoint-initdb.d/01-gawhype.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" --execute='SELECT 1 FROM login_attempts LIMIT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  mysql_data:
+  web_logs:

@@ -50,3 +50,11 @@ The sign-in page uses `SERVER_LOG_USERNAME` and `SERVER_LOG_PASSWORD` from the s
 If the sign-in page returns HTTP 503, check that the domain’s `htdocs/.env` file exists alongside `index.php` and that both sign-in settings are present and nonempty. The file is excluded from GitHub deployments and must be updated in the hosting file manager or over FTP.
 
 Set `APP_ERROR_LOG=true` to capture GAWHYPE's PHP requests and diagnostics in `config/gawhype-error.log`. Request entries include the HTTP status, method, path, and duration. Entries carry the server date and time. Apache blocks direct requests to the file. Use `false` to disable capture or set an absolute path outside the web root with a directory writable by PHP. File rotation is managed on the server.
+
+## Coolify on AWS
+
+Create a Coolify project named **GAWHYPE** and add the Git repository as a **Docker Compose** application. Use the deployment branch, base directory `/`, and Compose location `/compose.yaml`. Set the domain on the `web` service, which listens on port 80 inside the stack. Use an HTTPS domain for sign-in.
+
+Set `FIREBASE_API_KEY` and optionally `ADMIN_EMAILS` in the resource's runtime environment. Coolify generates `SERVICE_PASSWORD_64_GAWHYPEDB`, `SERVICE_PASSWORD_64_GAWHYPEROOT`, and `SERVICE_PASSWORD_GAWHYPELOG`. The last value is the password for the default `admin` sign-in at `/server/log`. Set `SERVER_LOG_USERNAME` to use a different username.
+
+MySQL initializes `gawype_db` using `database_schema.sql` when its data volume is created. The web service waits for the schema and connects over the private Compose network. The stack stores database data and application logs in named volumes. Import an existing database backup if the new site needs production users, videos, or application settings.
