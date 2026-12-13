@@ -17,7 +17,7 @@ function adminServerLogSignIn(string $url): ?string
     if ($username === '' || $password === '') {
         unset($_SESSION['server_log_access']);
         http_response_code(503);
-        return 'Server log sign-in is not configured.';
+        return 'Server log sign-in is unavailable. Set SERVER_LOG_USERNAME and SERVER_LOG_PASSWORD in the website’s htdocs/.env file.';
     }
 
     $credentialFingerprint = hash('sha256', $username . "\0" . $password);

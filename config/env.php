@@ -13,7 +13,15 @@ function loadEnvFile(): void
         return;
     }
 
-    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) {
+        return;
+    }
+
+    foreach ($lines as $index => $line) {
+        if ($index === 0 && str_starts_with($line, "\xEF\xBB\xBF")) {
+            $line = substr($line, 3);
+        }
         $line = trim($line);
         if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
             continue;
@@ -30,7 +38,6 @@ function loadEnvFile(): void
             $value = substr($value, 1, -1);
         }
 
-        putenv($name . '=' . $value);
         $_ENV[$name] = $value;
     }
 }

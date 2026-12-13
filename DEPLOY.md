@@ -47,4 +47,6 @@ Open `/server/log` directly. In a subdirectory installation such as XAMPP, open 
 
 The sign-in page uses `SERVER_LOG_USERNAME` and `SERVER_LOG_PASSWORD` from the server's `.env` file. Serve the viewer over HTTPS on production.
 
+If the sign-in page returns HTTP 503, check that the domain’s `htdocs/.env` file exists alongside `index.php` and that both sign-in settings are present and nonempty. The file is excluded from GitHub deployments and must be updated in the hosting file manager or over FTP.
+
 Set `APP_ERROR_LOG=true` to capture GAWHYPE's PHP requests and diagnostics in `config/gawhype-error.log`. Request entries include the HTTP status, method, path, and duration. Entries carry the server date and time. Apache blocks direct requests to the file. Use `false` to disable capture or set an absolute path outside the web root with a directory writable by PHP. File rotation is managed on the server.

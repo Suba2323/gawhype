@@ -17,18 +17,20 @@
     <?php if ($signInError !== ''): ?>
         <div class="auth-alert" role="alert"><?= adminEscape($signInError) ?></div>
     <?php endif; ?>
-    <form class="auth-form" method="post" action="<?= adminEscape($logUrl) ?>">
-        <?= adminCsrfField() ?>
-        <div class="auth-field">
-            <label for="logUsername">Username</label>
-            <input class="input" id="logUsername" name="username" autocomplete="username" required>
-        </div>
-        <div class="auth-field">
-            <label for="logPassword">Password</label>
-            <input class="input" type="password" id="logPassword" name="password" autocomplete="current-password" required>
-        </div>
-        <button class="auth-submit" type="submit">Sign in</button>
-    </form>
+    <?php if (http_response_code() !== 503): ?>
+        <form class="auth-form" method="post" action="<?= adminEscape($logUrl) ?>">
+            <?= adminCsrfField() ?>
+            <div class="auth-field">
+                <label for="logUsername">Username</label>
+                <input class="input" id="logUsername" name="username" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="logPassword">Password</label>
+                <input class="input" type="password" id="logPassword" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="auth-submit" type="submit">Sign in</button>
+        </form>
+    <?php endif; ?>
 </main>
 </body>
 </html>
