@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/config/access_control.php';
-requireSignedInUser();
+require_once __DIR__ . '/config/session.php';
+startAppSession();
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -168,13 +168,18 @@ if (registerForm) {
         }
 
         const button = document.getElementById('registerButton');
+        const redirectTarget = registerForm.dataset.redirect || 'index.php';
+        const loginUrl = redirectTarget === 'index.php'
+            ? 'login.php'
+            : 'login.php?redirect=' + encodeURIComponent(redirectTarget);
+
         setBusy(button, true, 'Creating account');
         try {
             const result = await postJson('auth_register.php', {
                 email: document.getElementById('registerEmail').value.trim(),
                 password
             });
-            showDialog('Check your email', result.message, { redirect: 'login.php', autoRedirect: false });
+            showDialog('Check your email', result.message, { redirect: loginUrl, autoRedirect: false });
         } catch (error) {
             displayError(error, registerForm);
         } finally {
@@ -190,14 +195,17 @@ if (loginForm) {
         if (!validateForm(loginForm)) return;
 
         const button = document.getElementById('loginButton');
+        const redirectTarget = loginForm.dataset.redirect || 'index.php';
         setBusy(button, true, 'Signing in');
         try {
-            await postJson('auth_login.php', {
+            const result = await postJson('auth_login.php', {
                 email: document.getElementById('loginEmail').value.trim(),
                 password: document.getElementById('loginPassword').value,
-                remember: document.getElementById('rememberMe').checked
+                remember: document.getElementById('rememberMe').checked,
+                redirect: redirectTarget
             });
-            showDialog('Signed in', 'Welcome back. Taking you to the site now.', { redirect: 'index.php' });
+            const destination = result.redirect || 'index.php';
+            showDialog('Signed in', 'Welcome back. Taking you to the site now.', { redirect: destination });
         } catch (error) {
             displayError(error, loginForm);
         } finally {

@@ -23,7 +23,7 @@ Runs on every push to `prod` (or manually via **Actions → Deploy to production
 
 - uploads the repository to `/htdocs/` over FTP
 - `dangerous-clean-slate: false`, so it never deletes remote files
-- never uploads `.env`, `.git`, `.github`, `_diag*`, or `database.sql`
+- never uploads `.env`, `.git`, `.github`, `_diag*`, or `*.sql`
 
 ## One-time GitHub setup
 
@@ -38,3 +38,5 @@ Runs on every push to `prod` (or manually via **Actions → Deploy to production
 ## Server-only files
 
 `.env` lives only in `/htdocs/.env` on InfinityFree and is never committed or uploaded by CI. Update it through the control panel/FTP when credentials change.
+
+`ADMIN_EMAILS` in `.env` is a comma-separated list of Firebase account emails allowed into `/admin/dashboard.php`. Set it on the production server as well; leaving it empty disables admin access for everyone.

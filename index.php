@@ -1,6 +1,10 @@
 <?php
-require_once __DIR__ . '/config/access_control.php';
-requireSignedInUser();
+require_once __DIR__ . '/config/session.php';
+require_once __DIR__ . '/config/site_settings.php';
+startAppSession();
+
+$hasSignedInUser = !empty($_SESSION['user_id']);
+$instagramSection = instagramSettings();
 $userName = htmlspecialchars((string) ($_SESSION['user_name'] ?? 'there'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -20,17 +24,32 @@ $userName = htmlspecialchars((string) ($_SESSION['user_name'] ?? 'there'), ENT_Q
         <section class="home-hero" aria-labelledby="home-title">
             <div class="home-hero-copy">
                 <p class="home-eyebrow"><span aria-hidden="true"></span> A space for women's wellbeing</p>
-                <p class="home-greeting">Welcome back, <?= $userName ?></p>
+                <p class="home-greeting"><?php if ($hasSignedInUser): ?>Welcome back, <?= $userName ?><?php else: ?>Welcome to GAWHYPE<?php endif; ?></p>
                 <h1 id="home-title">Women's health,<br><em>explained with care.</em></h1>
                 <p class="home-intro">Your health, your strength. Explore thoughtful information about women's health, education and wellbeing, all in one place.</p>
                 <div class="home-actions">
-                    <a href="topics.php" class="home-button home-button-primary">
-                        Explore topics
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-                    </a>
-                    <a href="articles.php" class="home-button home-button-secondary">Read the latest articles</a>
+                    <?php if ($hasSignedInUser): ?>
+                        <a href="topics.php" class="home-button home-button-primary">
+                            Explore topics
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        </a>
+                        <a href="articles.php" class="home-button home-button-secondary">Read the latest articles</a>
+                    <?php else: ?>
+                        <a href="topics.php" class="home-button home-button-primary">
+                            Explore topics
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        </a>
+                        <a href="register.php" class="home-button home-button-secondary">Create your free account</a>
+                    <?php endif; ?>
                 </div>
-                <p class="home-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z"/></svg> Learn at your own pace. Come back whenever you need.</p>
+                <p class="home-note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z"/></svg>
+                    <?php if ($hasSignedInUser): ?>
+                        Learn at your own pace. Come back whenever you need.
+                    <?php else: ?>
+                        Browse this page freely. Sign in when you're ready to watch videos or explore Instagram content.
+                    <?php endif; ?>
+                </p>
             </div>
 
             <div class="home-visual" aria-label="Illustration celebrating women's health and wellbeing" role="img">
@@ -84,8 +103,36 @@ $userName = htmlspecialchars((string) ($_SESSION['user_name'] ?? 'there'), ENT_Q
                 </a>
             </div>
         </section>
+
+        <section class="home-explore" aria-labelledby="member-title">
+            <div class="home-section-heading">
+                <div>
+                    <p class="home-eyebrow">Member experiences</p>
+                    <h2 id="member-title">Watch and explore</h2>
+                </div>
+                <p>Choose a feature below. We'll ask you to sign in, then take you straight to it.</p>
+            </div>
+
+            <div class="home-card-grid home-card-grid-two<?= $instagramSection['enabled'] ? '' : ' home-card-grid-single' ?>">
+                <a class="home-card home-card-feature" href="videos.php"
+                   data-track-activity="video_click" data-activity-detail="Home: Watch our videos">
+                    <span class="home-card-icon home-icon-sage" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
+                    <span class="home-card-content"><span class="home-card-kicker">Members · Videos</span><strong>Watch our videos</strong><span>Short, supportive lessons on women's health and everyday wellbeing.</span></span>
+                    <span class="home-card-arrow" aria-hidden="true">↗</span>
+                </a>
+                <?php if ($instagramSection['enabled']): ?>
+                    <a class="home-card home-card-feature" href="instagram.php"
+                       data-track-activity="instagram_click" data-activity-detail="Home: Explore Instagram content">
+                        <span class="home-card-icon home-icon-berry" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                        <span class="home-card-content"><span class="home-card-kicker">Members · Instagram</span><strong>Explore Instagram content</strong><span>Find our latest social posts and open them on Instagram when you're ready.</span></span>
+                        <span class="home-card-arrow" aria-hidden="true">↗</span>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </section>
     </main>
 
     <?php include __DIR__ . '/footer.php'; ?>
+    <script src="js/media-tracking.js?v=1" defer></script>
 </body>
 </html>

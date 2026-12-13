@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/config/access_control.php';
 requireGuestUser();
+
+$redirectTarget = safeRedirectTarget(redirectParam(), 'index.php');
+$registerUrl = registerUrlWithRedirect($redirectTarget);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,9 +57,9 @@ requireGuestUser();
         <div class="login-card">
             <div class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
             <h2>Login</h2>
-            <p class="subtitle">Access your account</p>
+            <p class="subtitle"><?= $redirectTarget !== 'index.php' ? 'Log in to continue to your selected feature' : 'Access your account' ?></p>
 
-            <form id="loginForm" novalidate>
+            <form id="loginForm" novalidate data-redirect="<?= htmlspecialchars($redirectTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 <div class="input-box">
                     <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
                     <input type="email" id="loginEmail" name="email" placeholder="Email Address" autocomplete="email" required>
@@ -77,7 +80,7 @@ requireGuestUser();
             </form>
 
             <div class="or"><span></span> OR <span></span></div>
-            <p class="register">Don't have an account? <a href="register.php">Register here</a></p>
+            <p class="register">Don't have an account? <a href="<?= htmlspecialchars($registerUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Register here</a></p>
         </div>
     </div>
 </div>

@@ -122,6 +122,11 @@ p { line-height: 1.75; }
   transform: translateY(-1px);
 }
 
+.header-auth-links { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+.header-auth-links .follow-btn { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; text-decoration: none; }
+.header-register-link { border-color: var(--rose); background: var(--rose); }
+.header-register-link:hover { border-color: var(--berry); background: var(--berry); }
+
 /* Account menu (shared) */
 .header-account { position: relative; flex: 0 0 auto; }
 .profile-toggle {

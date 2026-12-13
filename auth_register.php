@@ -86,20 +86,24 @@ try {
             'message' => $message
         ], 400);
     }
-    // Save registered user in MySQL
-require_once __DIR__ . '/config/database.php';
+    // Save the registered user in MySQL. A database problem must not leave the
+    // Firebase account created but the visitor stuck on an error screen.
+    try {
+        require_once __DIR__ . '/config/database.php';
 
-$saveUser = $conn->prepare(
-    'INSERT INTO users (firebase_uid, email)
-     VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE email = VALUES(email)'
-);
+        $firebaseUid = (string) $created['data']['localId'];
+        $saveUser = $conn->prepare(
+            'INSERT INTO users (firebase_uid, email)
+             VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE email = VALUES(email)'
+        );
 
-$firebaseUid = (string) $created['data']['localId'];
-
-$saveUser->bind_param('ss', $firebaseUid, $email);
-$saveUser->execute();
-$saveUser->close();
+        $saveUser->bind_param('ss', $firebaseUid, $email);
+        $saveUser->execute();
+        $saveUser->close();
+    } catch (Throwable $userSaveError) {
+        error_log('Registration user save error: ' . $userSaveError->getMessage());
+    }
 
     // Send email verification
     $verification = firebaseAuthRequest('accounts:sendOobCode', [

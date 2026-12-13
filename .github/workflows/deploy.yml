@@ -40,5 +40,5 @@ jobs:
             **/.env
             **/.env.*
             **/_diag*
-            **/database.sql
+            **/*.sql
             **/.ftp-deploy-sync-state.json

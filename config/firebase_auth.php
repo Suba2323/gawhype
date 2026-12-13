@@ -61,6 +61,15 @@ function startFirebaseUserSession(array $user, bool $remember = false): void
 {
     startAppSession($remember);
     session_regenerate_id(true);
+
+    // A normal website login must never inherit administrator privileges.
+    unset(
+        $_SESSION['admin_authenticated'],
+        $_SESSION['admin_auth_time'],
+        $_SESSION['admin_last_seen'],
+        $_SESSION['admin_fingerprint']
+    );
+
     $_SESSION['user_id'] = (string) $user['localId'];
     $_SESSION['user_name'] = trim((string) ($user['displayName'] ?? ''))
         ?: (string) ($user['email'] ?? 'User');

@@ -10,7 +10,7 @@
     RewriteRule ^\.github(/|$) - [F,L]
 </IfModule>
 
-# Block database dumps and temporary diagnostics
-<FilesMatch "^(database\.sql|_diag.*\.php)$">
+# Block database dumps, temporary diagnostics and log files
+<FilesMatch "^(.*\.sql|_diag.*\.php|.*\.log)$">
     Require all denied
 </FilesMatch>

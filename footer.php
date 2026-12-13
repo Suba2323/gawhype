@@ -1,4 +1,7 @@
-
+<?php
+require_once __DIR__ . '/config/site_settings.php';
+$footerInstagram = instagramSettings();
+?>
 <footer class="main-footer">
 
     <div class="footer-content">
@@ -24,6 +27,10 @@
             <a href="research.php">Research</a>
             <a href="women.php">Women in Focus</a>
             <a href="learning.php">Learning</a>
+            <a href="videos.php">Videos</a>
+            <?php if ($footerInstagram['enabled']): ?>
+                <a href="instagram.php">Instagram Explore</a>
+            <?php endif; ?>
             <a href="about.php">About Us</a>
         </div>
 
