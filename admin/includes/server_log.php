@@ -17,7 +17,18 @@ function adminServerLogSignIn(string $url): ?string
     if ($username === '' || $password === '') {
         unset($_SESSION['server_log_access']);
         http_response_code(503);
-        return 'Server log sign-in is unavailable. Set SERVER_LOG_USERNAME and SERVER_LOG_PASSWORD in the website’s htdocs/.env file.';
+        if (!is_readable(appEnvFilePath())) {
+            return 'PHP cannot read the website’s htdocs/.env file. Check the file location and read permissions.';
+        }
+
+        $missing = [];
+        if ($username === '') {
+            $missing[] = 'SERVER_LOG_USERNAME';
+        }
+        if ($password === '') {
+            $missing[] = 'SERVER_LOG_PASSWORD';
+        }
+        return 'PHP can read htdocs/.env. Check the value for ' . implode(' and ', $missing) . '.';
     }
 
     $credentialFingerprint = hash('sha256', $username . "\0" . $password);

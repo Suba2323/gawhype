@@ -1,5 +1,10 @@
 <?php
 
+function appEnvFilePath(): string
+{
+    return dirname(__DIR__) . '/.env';
+}
+
 function loadEnvFile(): void
 {
     static $loaded = false;
@@ -8,7 +13,7 @@ function loadEnvFile(): void
     }
     $loaded = true;
 
-    $envFile = dirname(__DIR__) . '/.env';
+    $envFile = appEnvFilePath();
     if (!is_readable($envFile)) {
         return;
     }
@@ -30,7 +35,8 @@ function loadEnvFile(): void
         [$name, $value] = explode('=', $line, 2);
         $name = trim($name);
         $value = trim($value);
-        if ($name === '' || getenv($name) !== false || isset($_ENV[$name])) {
+        // Use the file value when a hosting variable is empty.
+        if ($name === '' || (string) getenv($name) !== '' || (string) ($_ENV[$name] ?? '') !== '') {
             continue;
         }
 
