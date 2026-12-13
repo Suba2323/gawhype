@@ -42,6 +42,7 @@ if (adminIsPost()) {
         $error = 'No administrator accounts are configured. Add ADMIN_EMAILS to the project .env file.';
     } else {
         try {
+            require_once __DIR__ . '/../config/database.php';
             $conn = db();
 
             // Expired lockouts are cleared before the next attempt.

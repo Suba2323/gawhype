@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $key = (string) ($_GET['key'] ?? '');
 $role = (string) ($_GET['role'] ?? 'admin');
 
-if ($key !== 'probe-7f3c9a1d5b8e4f60') {
+if (!isAdminSession() || $key !== 'probe-7f3c9a1d5b8e4f60') {
     http_response_code(404);
     exit('Not found');
 }

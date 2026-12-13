@@ -2,8 +2,6 @@
 
 require_once __DIR__ . '/../../config/session.php';
 require_once __DIR__ . '/../../config/admin.php';
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../config/site_settings.php';
 
 startAppSession();
 

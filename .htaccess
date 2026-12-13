@@ -8,6 +8,7 @@
     RewriteEngine On
     RewriteRule ^\.git(/|$) - [F,L]
     RewriteRule ^\.github(/|$) - [F,L]
+    RewriteRule ^server_log/?$ admin/server_log.php [L]
 </IfModule>
 
 # Block database dumps, temporary diagnostics and log files

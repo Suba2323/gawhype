@@ -45,4 +45,12 @@ function envValue(string $name, string $default = ''): string
     return $value === false ? $default : $value;
 }
 
+function appErrorLogPath(): string
+{
+    $path = trim(envValue('APP_ERROR_LOG'));
+    return $path === '' ? __DIR__ . '/gawhype-error.log' : $path;
+}
+
 loadEnvFile();
+ini_set('error_log', appErrorLogPath());
+ini_set('log_errors', '1');

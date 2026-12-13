@@ -19,6 +19,7 @@ $navigation = [
     'activities' => ['activities.php', 'Activity', '<path d="M3 12h3l2.2-6 3.6 12 2.4-8 1.8 4H21"/>'],
     'videos' => ['videos.php', 'Videos', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>'],
     'instagram' => ['instagram.php', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'],
+    'server_log' => ['server_log.php', 'Server logs', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>'],
 ];
 ?>
 <!DOCTYPE html>
@@ -29,7 +30,7 @@ $navigation = [
     <meta name="theme-color" content="#481837">
     <meta name="robots" content="noindex, nofollow">
     <title><?= adminEscape($pageTitle) ?> | GAWHYPE Admin</title>
-    <link rel="stylesheet" href="css/admin.css?v=1">
+    <link rel="stylesheet" href="css/admin.css?v=2">
 </head>
 <body class="admin-body">
 <div class="admin-shell">

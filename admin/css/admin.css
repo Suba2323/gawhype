@@ -1242,7 +1242,7 @@ code {
     background: #fdfafb;
 }
 
-.summary-tile span {
+.summary-tile span:not(.badge) {
     display: block;
     color: var(--muted);
     font-size: 10px;
@@ -1259,6 +1259,86 @@ code {
     font-size: 13px;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Server logs */
+.server-log-main {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+}
+
+.server-log-summary .summary-tile {
+    text-decoration: none;
+}
+
+.server-log-summary .summary-tile:hover {
+    border-color: var(--pink);
+    background: #fff6fa;
+}
+
+.server-log-summary .summary-tile strong {
+    font-size: 22px;
+}
+
+.server-log-summary small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.server-log-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.server-log-entry {
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    background: #fdfafb;
+}
+
+.server-log-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+}
+
+.server-log-message,
+.server-log-details pre {
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.server-log-message {
+    margin: 8px 0 0;
+}
+
+.server-log-details {
+    margin-top: 8px;
+    color: var(--berry);
+    font-size: 12px;
+}
+
+.server-log-details summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.server-log-details pre {
+    margin: 7px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--canvas);
 }
 
 /* ==========================================================================

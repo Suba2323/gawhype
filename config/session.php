@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/env.php';
+
 function startAppSession(bool $remember = false): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
