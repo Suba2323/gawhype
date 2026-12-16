@@ -94,6 +94,7 @@ try {
     ksort($migrations, SORT_STRING);
 
     require_once __DIR__ . '/../config/database.php';
+    $conn = db();
     runDatabaseMigrations($conn, $migrations);
 } catch (Throwable $exception) {
     fwrite(STDERR, 'Database migration failed: ' . $exception->getMessage() . PHP_EOL);

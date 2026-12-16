@@ -186,8 +186,7 @@ function adminTakeFlashes(): array
 
 function adminPageNumber(): int
 {
-    $page = (int) ($_GET['page'] ?? 1);
-    return max(1, $page);
+    return filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
 }
 
 function adminPagination(int $page, int $totalPages, array $params = []): string

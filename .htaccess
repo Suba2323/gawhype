@@ -8,10 +8,12 @@
     RewriteEngine On
     RewriteRule ^\.git(/|$) - [F,L]
     RewriteRule ^\.github(/|$) - [F,L]
+    RewriteRule ^\.env(?:[./]|$) - [F,L,NC]
+    RewriteRule ^(?:config|vendor|admin/includes|migrations)(/|$) - [F,L,NC]
     RewriteRule ^(?:server/log|server_log)/?$ admin/server_log.php [L]
 </IfModule>
 
 # Block database dumps, temporary diagnostics and log files
-<FilesMatch "^(.*\.sql|_diag.*\.php|.*\.log)$">
+<FilesMatch "^(.*\.sql|_diag.*\.php|.*\.log|__session_probe\.php|test_db\.php)$">
     Require all denied
 </FilesMatch>

@@ -20,6 +20,8 @@ $footerInstagram = instagramSettings();
             <a href="topics.php">Explore Topics</a>
             <a href="articles.php">Articles</a>
             <a href="resources.php">Resources</a>
+            <a href="publications.php">Publications</a>
+            <a href="knowledge-collection.php">Knowledge Collection</a>
         </div>
 
         <div class="footer-links">

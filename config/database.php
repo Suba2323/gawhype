@@ -1,11 +1,7 @@
 <?php
 require_once __DIR__ . '/env.php';
 
-/**
- * Shared mysqli connection.
- *
- * The original $conn variable is kept so existing files continue to work.
- */
+/** Open the shared mysqli connection on its first use. */
 function db(): mysqli
 {
     static $connection = null;
@@ -24,10 +20,9 @@ function db(): mysqli
     }
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    $connection = new mysqli($dbHost, $dbUsername, $dbPassword, $dbName, $dbPort);
-    $connection->set_charset('utf8mb4');
+    $database = new mysqli($dbHost, $dbUsername, $dbPassword, $dbName, $dbPort);
+    $database->set_charset('utf8mb4');
+    $connection = $database;
 
     return $connection;
 }
-
-$conn = db();

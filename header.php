@@ -9,23 +9,36 @@ $currentScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 $authRedirectSuffix = in_array($currentScript, ['videos.php', 'instagram.php'], true)
     ? '?redirect=' . rawurlencode($currentScript)
     : '';
+$mainPages = [
+    'index.php' => 'Home',
+    'topics.php' => 'Explore',
+    'articles.php' => 'Articles',
+    'resources.php' => 'Resources',
+    'research.php' => 'Research',
+    'publications.php' => 'Publications',
+    'knowledge-collection.php' => 'Knowledge Collection',
+    'women.php' => 'Women',
+    'learning.php' => 'Learning',
+    'involved.php' => 'Get Involved',
+    'about.php' => 'About Us',
+];
 ?>
-<header class="header">
+<header class="header site-header">
 
     <div class="logo">
         GAWHYPE ♡
     </div>
 
-    <nav class="main-nav">
-        <a href="index.php">Home</a>
-        <a href="topics.php">Explore</a>
-        <a href="articles.php">Articles</a>
-        <a href="resources.php">Resources</a>
-        <a href="research.php">Research</a>
-        <a href="women.php">Women</a>
-        <a href="learning.php">Learning</a>
-        <a href="involved.php">Get Involved</a>
-        <a href="about.php">About Us</a>
+    <button class="site-menu-toggle" id="siteMenuToggle" type="button" aria-controls="siteNavigation" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Menu
+    </button>
+    <nav class="main-nav" id="siteNavigation" aria-label="Main navigation">
+        <div class="nav-links">
+            <?php foreach ($mainPages as $path => $label): ?>
+                <a href="<?= $path ?>"<?= $currentScript === $path ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+            <?php endforeach; ?>
+        </div>
     </nav>
 
     <?php if ($hasSignedInUser): ?>
@@ -56,4 +69,5 @@ $authRedirectSuffix = in_array($currentScript, ['videos.php', 'instagram.php'], 
     <?php endif; ?>
 
 </header>
-<script src="js/header-account.js?v=1" defer></script>
+<script src="js/header-account.js?v=2" defer></script>
+<script src="js/site-motion.js?v=1" defer></script>

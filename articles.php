@@ -21,6 +21,7 @@ startAppSession();
             <p class="page-eyebrow">Articles</p>
             <h1 id="articles-title">Stories and insights for <em>your wellbeing</em></h1>
             <p>Thoughtful reads on women's health, written to inform, comfort, and empower you with knowledge you can use.</p>
+            <a class="btn-outline article-library-link" href="publications.php?category=articles">Browse published articles</a>
         </div>
     </section>
 

@@ -14,7 +14,12 @@ $flashes = adminTakeFlashes();
 
 $navigation = [
     'dashboard' => ['dashboard.php', 'Dashboard', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],
-    'users' => ['users.php', 'Users', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.5a5 5 0 0 1 3.5 4.8"/>'],
+    'users' => ['users.php', 'Registered Users', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.5a5 5 0 0 1 3.5 4.8"/>'],
+    'publications' => ['publications.php', 'Publications', '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6m-6 4h6"/>'],
+    'articles' => ['publications.php?category=articles', 'Articles', '<path d="M5 4h14v16H5zm3 4h8m-8 4h8m-8 4h5"/>'],
+    'reports' => ['publications.php?category=reports', 'Reports', '<path d="M4 20h16M7 16v-5m5 5V6m5 10V9"/>'],
+    'surveys' => ['publications.php?category=surveys', 'Surveys', '<path d="M6 4h12v16H6zm3 5 1 1 3-3m-4 8 1 1 3-3"/>'],
+    'knowledge-collection' => ['knowledge-collection.php', 'Knowledge Collection', '<path d="M12 6v14M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/>'],
     'login_history' => ['login_history.php', 'Login history', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
     'activities' => ['activities.php', 'Activity', '<path d="M3 12h3l2.2-6 3.6 12 2.4-8 1.8 4H21"/>'],
     'videos' => ['videos.php', 'Videos', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>'],
@@ -30,7 +35,7 @@ $navigation = [
     <meta name="theme-color" content="#481837">
     <meta name="robots" content="noindex, nofollow">
     <title><?= adminEscape($pageTitle) ?> | GAWHYPE Admin</title>
-    <link rel="stylesheet" href="css/admin.css?v=2">
+    <link rel="stylesheet" href="css/admin.css?v=5">
 </head>
 <body class="admin-body">
 <div class="admin-shell">

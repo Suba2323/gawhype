@@ -3,6 +3,7 @@
 
     var endpoint = 'track_activity.php';
     var page = window.location.pathname.split('/').pop() || 'index.php';
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function track(type, detail) {
         var payload = {
@@ -43,7 +44,7 @@
                 return;
             }
 
-            video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            video.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
             video.focus({ preventScroll: true });
 
             var playPromise = video.play();

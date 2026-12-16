@@ -25,6 +25,8 @@ Runs on every push to `prod` (or manually via **Actions → Deploy to production
 - `dangerous-clean-slate: false`, so it never deletes remote files
 - never uploads `.env`, `.git`, `.github`, `_diag*`, or `*.sql`
 
+For an FTP deployment, apply pending SQL files from `database/migrations/` in version order before uploading PHP that depends on them. The browser-based table setup page checks the initial tables only.
+
 ## One-time GitHub setup
 
 1. Repository → **Settings → Secrets and variables → Actions → New repository secret**:
@@ -43,7 +45,7 @@ Runs on every push to `prod` (or manually via **Actions → Deploy to production
 
 ## Server logs
 
-Open `/server/log` directly. In a subdirectory installation such as XAMPP, open `/gawhype/server/log`. The route requires Apache's rewrite module. The older `/server_log` shortcut redirects to the new address.
+Sign in through `/admin/login.php` before opening `/server/log`. In a subdirectory installation such as XAMPP, open `/gawhype/server/log`. The route requires Apache's rewrite module. The older `/server_log` shortcut redirects to the new address.
 
 The sign-in page uses `SERVER_LOG_USERNAME` and `SERVER_LOG_PASSWORD` from the server's `.env` file. Serve the viewer over HTTPS on production.
 
@@ -67,4 +69,10 @@ Add later changes under `database/migrations/` using a timestamp and a short nam
 
 Read **Runtime Logs** for the migration result. Apache waits for migrations to finish. If a file fails after making changes, the next startup reports the unfinished version. Inspect the changes already made and complete or restore them before updating its migration record and redeploying. Use a backup before deploying changes that affect existing data.
 
-The optional `/admin/migrations.php` page still shows the original required tables when `APP_MIGRATION_KEY` is configured. Automatic migrations run without a migration key.
+The optional `/admin/migrations.php` page requires an administrator session and `APP_MIGRATION_KEY`. It shows the original required tables. Automatic migrations run without a migration key.
+
+For a local XAMPP installation, create the database named in `DB_NAME`, then run `php scripts/migrate.php` from the project directory. The Publications and Knowledge Collection pages and their dashboard counts need both catalog migrations.
+
+## Local Firebase testing
+
+Set `APP_ENV=local` or `APP_ENV=test` and `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` to use a running Firebase Authentication Emulator. Use a separate local database and set `ADMIN_EMAILS` to the verified emulator administrator email when testing the admin flow. Leave the emulator setting empty for live Firebase.

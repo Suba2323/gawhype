@@ -7,7 +7,6 @@ $activeNav = 'dashboard';
 $dbError = '';
 
 $summary = [
-    'total_users' => 0,
     'total_logins' => 0,
     'video_views' => 0,
     'instagram_clicks' => 0,
@@ -23,13 +22,34 @@ $typeCounts = [];
 $recentActivity = [];
 $latestUsers = [];
 $latestLogins = [];
+$catalogTotals = [];
+$registeredCount = null;
+
+try {
+    $registeredCount = (int) db()->query('SELECT COUNT(*) FROM users')->fetch_row()[0];
+} catch (Throwable $error) {
+    error_log('Dashboard registration total failed: ' . $error->getMessage());
+}
+
+try {
+    $catalogTotals = db()->query(
+        "SELECT
+            COUNT(CASE WHEN section = 'publications' THEN 1 END) AS publications,
+            COUNT(CASE WHEN section = 'publications' AND category = 'articles' THEN 1 END) AS articles,
+            COUNT(CASE WHEN section = 'publications' AND category = 'surveys' THEN 1 END) AS surveys,
+            COUNT(CASE WHEN section = 'publications' AND category = 'reports' THEN 1 END) AS reports,
+            COUNT(CASE WHEN section = 'knowledge-collection' THEN 1 END) AS knowledge
+         FROM catalog_entries"
+    )->fetch_assoc();
+} catch (Throwable $error) {
+    error_log('Dashboard catalog totals failed: ' . $error->getMessage());
+}
 
 try {
     $conn = db();
 
     $summaryRow = $conn->query(
         "SELECT
-            (SELECT COUNT(*) FROM users) AS total_users,
             (SELECT COUNT(*) FROM login_history WHERE login_status = 'success') AS total_logins,
             (SELECT COUNT(*) FROM user_activity WHERE activity_type = 'video_view') AS video_views,
             (SELECT COUNT(*) FROM user_activity WHERE activity_type = 'instagram_click') AS instagram_clicks,
@@ -99,7 +119,7 @@ try {
     )->fetch_all(MYSQLI_ASSOC);
 
     $latestUsers = $conn->query(
-        'SELECT firebase_uid, email, display_name, created_at, last_login_at
+        'SELECT firebase_uid, email, display_name, created_at
          FROM users
          ORDER BY created_at DESC, id DESC
          LIMIT 6'
@@ -113,7 +133,7 @@ try {
          LIMIT 5"
     )->fetch_all(MYSQLI_ASSOC);
 } catch (Throwable $error) {
-    $dbError = 'The dashboard could not read the database. Import database_schema.sql to create the videos and site_settings tables, then refresh.';
+    $dbError = 'Dashboard activity could not be loaded. Check the database and applied migrations.';
     error_log('Admin dashboard error: ' . $error->getMessage());
 }
 
@@ -197,13 +217,13 @@ require __DIR__ . '/includes/header.php';
 <div class="page-head">
     <div>
         <h1>Dashboard overview</h1>
-        <p>Live registration, sign-in, video, and Instagram activity for the GAWHYPE website.</p>
+        <p>Registrations, published and draft content, and activity across GAWHYPE.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-secondary" href="instagram.php">Instagram settings</a>
-        <a class="btn btn-primary" href="videos.php?action=add">
+        <a class="btn btn-secondary" href="users.php">View registered users</a>
+        <a class="btn btn-primary" href="publications.php?action=add">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Add video
+            Add publication
         </a>
     </div>
 </div>
@@ -212,14 +232,36 @@ require __DIR__ . '/includes/header.php';
     <div class="admin-flash admin-flash-error" role="alert"><span><?= adminEscape($dbError) ?></span></div>
 <?php endif; ?>
 
-<section class="metric-grid" aria-label="Summary">
+<?php
+$overview = [
+    ['Total Registered Users', $registeredCount, 'users.php'],
+    ['Total Publications', $catalogTotals['publications'] ?? null, 'publications.php'],
+    ['Total Articles', $catalogTotals['articles'] ?? null, 'publications.php?category=articles'],
+    ['Total Surveys', $catalogTotals['surveys'] ?? null, 'publications.php?category=surveys'],
+    ['Total Reports', $catalogTotals['reports'] ?? null, 'publications.php?category=reports'],
+    ['Total Knowledge Collection Entries', $catalogTotals['knowledge'] ?? null, 'knowledge-collection.php'],
+];
+?>
+<section class="metric-grid admin-overview" aria-label="Registration and content totals">
+    <?php foreach ($overview as [$label, $count, $href]): ?>
+        <a class="metric-card overview-card" href="<?= adminEscape($href) ?>">
+            <div class="metric-top">
+                <span class="metric-label"><?= adminEscape($label) ?></span>
+                <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            </div>
+            <strong class="metric-value<?= $count === null ? ' metric-unavailable' : '' ?>"><?= $count === null ? 'Unavailable' : adminFormatNumber($count) ?></strong>
+        </a>
+    <?php endforeach; ?>
+</section>
+
+<section class="metric-grid" aria-label="Engagement totals">
     <article class="metric-card">
         <div class="metric-top">
-            <span class="metric-label">Registered users</span>
+            <span class="metric-label">New registrations</span>
             <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 14.5a5 5 0 0 1 3.5 4.8"/></svg></span>
         </div>
-        <strong class="metric-value"><?= adminFormatNumber($summary['total_users']) ?></strong>
-        <span class="metric-meta"><strong><?= adminFormatNumber($summary['new_users']) ?></strong> new in the last 7 days</span>
+        <strong class="metric-value"><?= adminFormatNumber($summary['new_users']) ?></strong>
+        <span class="metric-meta">Registered in the last 7 days</span>
     </article>
 
     <article class="metric-card">

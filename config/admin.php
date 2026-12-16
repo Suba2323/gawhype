@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/env.php';
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/redirect.php';
 
 /**
  * Administrator access is controlled by ADMIN_EMAILS in .env.
@@ -118,6 +119,10 @@ function adminPageWhitelist(): array
         'activities.php',
         'videos.php',
         'instagram.php',
+        'publications.php',
+        'knowledge-collection.php',
+        'migrations.php',
+        'server_log.php',
     ];
 }
 
@@ -129,10 +134,10 @@ function adminCurrentPage(): string
 
 function adminLoginRedirectUrl(): string
 {
-    return 'login.php?redirect=' . rawurlencode(adminCurrentPage());
+    return appBasePath() . '/admin/login.php?redirect=' . rawurlencode(adminCurrentPage());
 }
 
-function requireAdminAuth(): void
+function requireAdminAuth(bool $recordActivity = true): void
 {
     startAppSession();
 
@@ -149,11 +154,13 @@ function requireAdminAuth(): void
 
     if (empty($_SESSION['admin_authenticated']) || adminSessionExpired()) {
         clearAdminSession();
-        header('Location: login.php?expired=1');
+        header('Location: ' . adminLoginRedirectUrl() . '&expired=1');
         exit;
     }
 
-    $_SESSION['admin_last_seen'] = time();
+    if ($recordActivity) {
+        $_SESSION['admin_last_seen'] = time();
+    }
 }
 
 /**
@@ -236,8 +243,8 @@ function adminRenderDenied(): never
             <h1>Access denied</h1>
             <p>This area is only available to authorised GAWHYPE administrators. Your account does not have administrator access.</p>
             <div class="actions">
-                <a href="login.php">Administrator sign in</a>
-                <a class="secondary" href="../index.php">Return to website</a>
+                <a href="<?= htmlspecialchars(adminLoginRedirectUrl(), ENT_QUOTES, 'UTF-8') ?>">Administrator sign in</a>
+                <a class="secondary" href="<?= htmlspecialchars(appBasePath(), ENT_QUOTES, 'UTF-8') ?>/index.php">Return to website</a>
             </div>
         </main>
     </body>

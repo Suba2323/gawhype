@@ -17,5 +17,7 @@ function startAppSession(bool $remember = false): void
         'samesite' => 'Lax',
     ]);
     ini_set('session.gc_maxlifetime', (string) (60 * 60 * 24 * 30));
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
     session_start();
 }

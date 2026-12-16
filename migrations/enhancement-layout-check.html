@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+<title>GAWHYPE local layout checks</title>
+<body>
+<pre id="results">Waiting</pre>
+<iframe id="frame" style="border:0;height:780px" title="Layout verification"></iframe>
+<script>
+const routes = [
+    'index.php','topics.php','articles.php','resources.php','research.php','publications.php',
+    'knowledge-collection.php','women.php','learning.php','involved.php','about.php',
+    'publications.php?category=reports','knowledge-collection.php?category=women-in-leadership',
+    'login.php','register.php','admin/login.php','admin/login.php?reset=1',
+];
+const ordinary = [320,375,768,1024,1440].flatMap(width => routes.map(route => ({width,route})));
+const isAdminRun = new URLSearchParams(location.search).has('admin');
+const cases = isAdminRun ? [320,768,1440].flatMap(width => [
+    {width,route:'admin/dashboard.php'},
+    {width,route:'admin/users.php'},
+    {width,route:'admin/publications.php?category=articles'},
+]) : ordinary;
+const errors = [];
+const frame = document.querySelector('#frame');
+const results = document.querySelector('#results');
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+let checked = 0;
+
+function expect(value, label) {
+    if (!value) errors.push(label);
+}
+
+function checkBounds(element, viewport, label) {
+    const rect = element.getBoundingClientRect();
+    expect(rect.width > 0 && rect.left >= 0 && rect.right <= viewport + 1, label);
+}
+
+function navigate(route) {
+    return new Promise(resolve => {
+        frame.onload = resolve;
+        frame.src = '../' + route;
+    });
+}
+
+async function run() {
+    if (isAdminRun) {
+        const loginHtml = await (await fetch('../admin/login.php')).text();
+        const token = loginHtml.match(/name="_token" value="([a-f0-9]{64})"/)[1];
+        const signIn = await fetch('../admin/login.php', {
+            method:'POST', body:new URLSearchParams({_token:token,email:'owner@example.test',password:'Isolated-test7!'}),
+        });
+        expect(signIn.url.endsWith('dashboard.php'), 'Browser administrator sign-in');
+    }
+
+    for (const {width,route} of cases) {
+        frame.width = width;
+        await navigate(route);
+        const doc = frame.contentDocument;
+        const win = frame.contentWindow;
+        const label = route + ' at ' + width;
+        results.textContent = 'Checked ' + checked + ', now checking ' + label + (errors.length ? '\n' + errors.join('\n') : '');
+        const viewport = doc.documentElement.clientWidth;
+        const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const main = doc.querySelector('main, .register-container, .login-container');
+        const nav = doc.querySelector('.main-nav');
+        const profile = doc.querySelector('.admin-auth-shell');
+        expect(doc.documentElement.scrollWidth <= viewport + 1, label + ' overflows horizontally');
+        expect(main && win.getComputedStyle(main).animationName === (reduced ? 'none' : 'site-enter'), label + ' page entrance');
+        expect(win.getComputedStyle(doc.documentElement).scrollBehavior === (reduced ? 'auto' : 'smooth'), label + ' scroll preference');
+
+        if (nav) {
+            expect(nav.querySelectorAll('a').length === 11, label + ' navigation links');
+            const active = nav.querySelector('[aria-current="page"]');
+            expect(active && active.href.split('/').at(-1) === route.split('?')[0], label + ' active navigation');
+            expect(active && win.getComputedStyle(active,'::after').animationName === (reduced ? 'none' : 'site-underline'), label + ' active underline');
+
+            const toggle = doc.querySelector('#siteMenuToggle');
+            if (width <= 760) {
+                expect(nav.inert && toggle.getAttribute('aria-expanded') === 'false', label + ' collapsed navigation');
+                toggle.click();
+                nav.getAnimations().forEach(animation => animation.finish());
+                expect(!nav.inert && toggle.getAttribute('aria-expanded') === 'true', label + ' expanded navigation');
+                for (const link of nav.querySelectorAll('a')) checkBounds(link, viewport, label + ' clipped navigation link');
+                doc.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+                expect(nav.inert && doc.activeElement === toggle, label + ' Escape closes navigation');
+            } else {
+                expect(!nav.inert, label + ' desktop navigation');
+                for (const link of nav.querySelectorAll('a')) checkBounds(link, viewport, label + ' clipped navigation link');
+            }
+
+            const cards = [...doc.querySelectorAll('.catalog-grid .card')];
+            for (const card of cards) checkBounds(card, viewport, label + ' clipped card');
+            if (cards.length) {
+                expect(win.getComputedStyle(cards[0]).transitionProperty.includes('transform'), label + ' card motion');
+                const count = win.getComputedStyle(cards[0].parentElement).gridTemplateColumns.split(' ').length;
+                const expected = {320:1,375:1,768:2,1024:3,1440:4}[width];
+                expect(count === expected, label + ' catalog columns');
+            }
+        }
+
+        if (route === 'index.php') {
+            const toReveal = doc.querySelector('.reveal-pending');
+            if (reduced) {
+                expect(toReveal === null, label + ' reduced-motion reveal disabled');
+            } else {
+                expect(toReveal !== null, label + ' sections are prepared to reveal');
+                toReveal?.scrollIntoView({behavior:'instant'});
+                for (let attempt = 0; toReveal?.classList.contains('reveal-pending') && attempt < 8; attempt++) await pause(45);
+                expect(!toReveal?.classList.contains('reveal-pending'), label + ' section reveals when scrolled into view');
+            }
+        }
+        if (route === 'research.php') {
+            doc.querySelector('a[href="#research-list"]').click();
+            expect(win.location.hash === '#research-list', label + ' anchor navigation');
+        }
+        if (profile && !route.includes('?')) {
+            const password = doc.querySelector('#adminPassword');
+            doc.querySelector('[data-password-toggle]').click();
+            expect(password.type === 'text', label + ' show password');
+            doc.querySelector('[data-password-toggle]').click();
+            expect(password.type === 'password', label + ' hide password');
+        }
+        if (isAdminRun) {
+            const adminToggle = doc.querySelector('#adminMenuToggle');
+            const sidebar = doc.querySelector('#adminSidebar');
+            expect(sidebar !== null, label + ' administrator console');
+            if (width <= 980) {
+                expect(sidebar.inert, label + ' hidden sidebar inaccessible');
+                adminToggle.click();
+                expect(!sidebar.inert && adminToggle.getAttribute('aria-expanded') === 'true', label + ' sidebar opens');
+                doc.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+                expect(sidebar.inert && doc.activeElement === adminToggle, label + ' Escape closes sidebar');
+            }
+        }
+        checked++;
+    }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    results.textContent = errors.length ? errors.join('\n') : 'PASS ' + checked + ' layouts (' + (reduced ? 'reduced motion' : 'standard motion') + ')';
+    frame.remove();
+}
+
+run().catch(error => { results.textContent = [...errors, String(error)].join('\n'); });
+</script>
+</body>
+</html>

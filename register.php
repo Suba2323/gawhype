@@ -14,6 +14,7 @@ $loginUrl = loginUrlWithRedirect($redirectTarget);
     <link rel="stylesheet" href="css/register.css">
     <link rel="stylesheet" href="css/auth-feedback.css">
     <link rel="stylesheet" href="css/auth-left.css">
+    <link rel="stylesheet" href="css/motion.css?v=1">
 </head>
 <body>
 
@@ -59,7 +60,11 @@ $loginUrl = loginUrlWithRedirect($redirectTarget);
             <h2>Register</h2>
             <p class="subtitle"><?= $redirectTarget !== 'index.php' ? 'Create an account to continue to your selected feature' : 'Create your account' ?></p>
 
-            <form id="registerForm" novalidate data-redirect="<?= htmlspecialchars($redirectTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+            <form id="registerForm" method="post" action="auth_register.php" novalidate data-redirect="<?= htmlspecialchars($redirectTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                <div class="input-box">
+                    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                    <input type="text" id="registerName" name="full_name" placeholder="Full Name" aria-label="Full name" maxlength="120" autocomplete="name" required>
+                </div>
                 <div class="input-box">
                     <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
                     <input type="email" id="registerEmail" name="email" placeholder="Email Address" autocomplete="email" required>

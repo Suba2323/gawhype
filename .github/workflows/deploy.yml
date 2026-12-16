@@ -39,6 +39,8 @@ jobs:
             **/.github/**
             **/.env
             **/.env.*
+            **/.env.*/**
             **/_diag*
+            migrations/**
             **/*.sql
             **/.ftp-deploy-sync-state.json

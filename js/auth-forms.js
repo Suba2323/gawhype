@@ -176,6 +176,7 @@ if (registerForm) {
         setBusy(button, true, 'Creating account');
         try {
             const result = await postJson('auth_register.php', {
+                full_name: document.getElementById('registerName').value.trim(),
                 email: document.getElementById('registerEmail').value.trim(),
                 password
             });

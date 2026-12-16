@@ -6,6 +6,7 @@ if (!adminIsPost()) {
     adminRedirect('dashboard.php');
 }
 
+requireAdminAuth();
 adminVerifyCsrf();
 
 $_SESSION = [];

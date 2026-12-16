@@ -2,26 +2,28 @@
 require_once __DIR__ . '/config/firebase_auth.php';
 require_once __DIR__ . '/config/redirect.php';
 require_once __DIR__ . '/config/activity.php';
+require_once __DIR__ . '/config/user_profiles.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJson(['success' => false, 'message' => 'Use the login form.'], 405);
 }
 
 $input = readJsonRequest();
-$email = strtolower(trim((string) ($input['email'] ?? '')));
-$password = (string) ($input['password'] ?? '');
+$email = strtolower(trim(is_string($input['email'] ?? null) ? $input['email'] : ''));
+$password = is_string($input['password'] ?? null) ? $input['password'] : '';
 $remember = filter_var($input['remember'] ?? false, FILTER_VALIDATE_BOOLEAN);
 $redirectTarget = safeRedirectTarget(
     is_string($input['redirect'] ?? null) ? $input['redirect'] : null,
     'index.php'
 );
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || strlen($password) > 4096) {
+if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || strlen($password) > 4096) {
     sendJson(['success' => false, 'message' => 'Enter a valid email and password.'], 422);
 }
 
 try {
     require_once __DIR__ . '/config/database.php';
+    $conn = db();
 
     // Expired lockouts start with a fresh count on the next attempt.
     $cleanup = $conn->prepare(
@@ -164,23 +166,12 @@ try {
 
     $firebaseUid = (string) $user['localId'];
     $userEmail = strtolower((string) ($user['email'] ?? ''));
-    $displayName = trim((string) ($user['displayName'] ?? ''));
 
     // Start the user session first so we can record its identifier.
     startFirebaseUserSession($user, $remember);
 
     try {
-        $saveUser = $conn->prepare(
-            'INSERT INTO users (firebase_uid, email, display_name, last_login_at)
-             VALUES (?, ?, NULLIF(?, \'\'), NOW())
-             ON DUPLICATE KEY UPDATE
-                email = VALUES(email),
-                display_name = COALESCE(NULLIF(VALUES(display_name), \'\'), display_name),
-                last_login_at = NOW()'
-        );
-        $saveUser->bind_param('sss', $firebaseUid, $userEmail, $displayName);
-        $saveUser->execute();
-        $saveUser->close();
+        saveFirebaseProfile($conn, $user, true);
 
         $sessionHash = hash('sha256', session_id());
         $ipAddress = substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);

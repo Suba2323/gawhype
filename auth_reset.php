@@ -5,8 +5,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJson(['success' => false, 'message' => 'Use the password reset form.'], 405);
 }
 
-$email = strtolower(trim((string) (readJsonRequest()['email'] ?? '')));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+$inputEmail = readJsonRequest()['email'] ?? null;
+$email = strtolower(trim(is_string($inputEmail) ? $inputEmail : ''));
+if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     sendJson(['success' => false, 'message' => 'Enter a valid email address.'], 422);
 }
 
@@ -24,14 +25,7 @@ try {
 }
 
 $code = firebaseErrorCode($response);
-if (in_array($code, ['EMAIL_NOT_FOUND', 'USER_NOT_FOUND'], true)) {
-    sendJson([
-        'success' => false,
-        'message' => 'No Firebase account was found for that email address. Check the address or register first.',
-    ], 404);
-}
-
-if ($response['status'] !== 200) {
+if ($response['status'] !== 200 && !in_array($code, ['EMAIL_NOT_FOUND', 'USER_NOT_FOUND'], true)) {
     sendJson([
         'success' => false,
         'message' => 'The password reset service is unavailable. Please contact the support team if this continues.',

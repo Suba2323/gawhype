@@ -6,6 +6,7 @@
 # Temporary files
 *.log
 *.tmp
+/migrations/*.sql
 
 # Operating system files
 .DS_Store

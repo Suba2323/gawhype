@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/includes/bootstrap.php';
+requireAdminAuth();
 require_once __DIR__ . '/../config/database_schema.php';
 
 $migrationKey = envValue('APP_MIGRATION_KEY');
@@ -54,6 +55,7 @@ if ($unlocked) {
         $tables = appInitialTableDefinitions();
 
         require_once __DIR__ . '/../config/database.php';
+        $conn = db();
         $databaseName = (string) $conn->query('SELECT DATABASE()')->fetch_row()[0];
         $rows = $conn->query(
             "SELECT TABLE_NAME FROM information_schema.TABLES

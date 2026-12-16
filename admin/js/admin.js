@@ -4,12 +4,14 @@
     var sidebar = document.getElementById('adminSidebar');
     var toggle = document.getElementById('adminMenuToggle');
     var overlay = document.getElementById('adminSidebarOverlay');
+    var mobileSidebar = window.matchMedia('(max-width: 980px)');
 
     function closeSidebar() {
         if (!sidebar || !toggle) {
             return;
         }
         sidebar.classList.remove('is-open');
+        sidebar.inert = mobileSidebar.matches;
         toggle.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('admin-nav-open');
     }
@@ -19,6 +21,7 @@
             return;
         }
         sidebar.classList.add('is-open');
+        sidebar.inert = false;
         toggle.setAttribute('aria-expanded', 'true');
         document.body.classList.add('admin-nav-open');
     }
@@ -34,20 +37,22 @@
     }
 
     if (overlay) {
-        overlay.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', function () {
+            closeSidebar();
+            toggle.focus();
+        });
     }
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && sidebar?.classList.contains('is-open')) {
             closeSidebar();
+            toggle.focus();
         }
     });
 
-    window.addEventListener('resize', function () {
-        if (window.innerWidth > 980) {
-            closeSidebar();
-        }
-    });
+    mobileSidebar.addEventListener('change', closeSidebar);
+    window.addEventListener('pageshow', closeSidebar);
+    closeSidebar();
 
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
@@ -108,4 +113,32 @@
             }
         });
     });
+
+    const directory = document.querySelector('[data-user-directory]');
+    if (directory) {
+        let refreshing = false;
+        const refreshDirectory = async () => {
+            if (refreshing || document.hidden || directory.contains(document.activeElement)) return;
+            refreshing = true;
+            try {
+                const response = await fetch(window.location.href, {
+                    cache: 'no-store',
+                    redirect: 'manual',
+                    headers: {'X-Gawhype-Directory-Refresh': '1'},
+                });
+                if (!response.ok) return;
+                const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const update = html.querySelector('[data-directory-ready]');
+                if (update && !directory.contains(document.activeElement) && update.innerHTML !== directory.innerHTML) {
+                    directory.replaceChildren(...update.childNodes);
+                }
+            } catch {
+                // The currently displayed directory remains available during a failed refresh.
+            } finally {
+                refreshing = false;
+            }
+        };
+        window.setInterval(refreshDirectory, 30000);
+        document.addEventListener('visibilitychange', refreshDirectory);
+    }
 })();

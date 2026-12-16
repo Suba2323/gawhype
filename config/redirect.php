@@ -40,6 +40,8 @@ function safeRedirectTarget(?string $target, string $default = 'index.php'): str
         'articles.php',
         'resources.php',
         'research.php',
+        'publications.php',
+        'knowledge-collection.php',
         'women.php',
         'learning.php',
         'involved.php',

@@ -14,6 +14,7 @@ $registerUrl = registerUrlWithRedirect($redirectTarget);
     <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/auth-feedback.css">
     <link rel="stylesheet" href="css/auth-left.css">
+    <link rel="stylesheet" href="css/motion.css?v=1">
 </head>
 <body>
 
@@ -59,7 +60,7 @@ $registerUrl = registerUrlWithRedirect($redirectTarget);
             <h2>Login</h2>
             <p class="subtitle"><?= $redirectTarget !== 'index.php' ? 'Log in to continue to your selected feature' : 'Access your account' ?></p>
 
-            <form id="loginForm" novalidate data-redirect="<?= htmlspecialchars($redirectTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+            <form id="loginForm" method="post" action="auth_login.php" novalidate data-redirect="<?= htmlspecialchars($redirectTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 <div class="input-box">
                     <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
                     <input type="email" id="loginEmail" name="email" placeholder="Email Address" autocomplete="email" required>
@@ -96,7 +97,7 @@ $registerUrl = registerUrlWithRedirect($redirectTarget);
     </div>
 </div>
 <div class="auth-dialog" id="resetDialog" hidden>
-    <form class="auth-dialog-card reset-dialog-card" id="resetForm" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDescription" novalidate>
+    <form class="auth-dialog-card reset-dialog-card" id="resetForm" method="post" action="auth_reset.php" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDescription" novalidate>
         <div class="auth-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></div>
         <h2 id="resetTitle">Reset your password</h2>
         <p id="resetDescription">Enter the email address linked to your account. Firebase will send a password reset link.</p>

@@ -57,7 +57,7 @@ startAppSession();
                 <span class="card-tag">WHO</span>
                 <h3>Menstrual health</h3>
                 <p>Understand menstrual health, hygiene, and common concerns with guidance from the World Health Organization.</p>
-                <a href="https://www.who.int/health-topics/menstrual-health" target="_blank" rel="noopener noreferrer">Read more <span aria-hidden="true">&rarr;</span></a>
+                <a href="https://www.who.int/news-room/fact-sheets/detail/menstrual-health" target="_blank" rel="noopener noreferrer">Read more <span aria-hidden="true">&rarr;</span></a>
             </article>
 
             <article class="research-card">

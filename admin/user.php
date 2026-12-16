@@ -2,8 +2,9 @@
 
 require_once __DIR__ . '/includes/auth.php';
 
-$uid = trim((string) ($_GET['uid'] ?? $_GET['id'] ?? ''));
-if ($uid === '') {
+$uidInput = $_GET['uid'] ?? $_GET['id'] ?? null;
+$uid = is_string($uidInput) ? trim($uidInput) : '';
+if ($uid === '' || strlen($uid) > 128) {
     adminRedirect('users.php');
 }
 

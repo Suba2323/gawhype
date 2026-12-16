@@ -1,202 +1,154 @@
 <?php
 
+$backgroundDirectoryRefresh = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+    && ($_SERVER['HTTP_X_GAWHYPE_DIRECTORY_REFRESH'] ?? '') === '1';
 require_once __DIR__ . '/includes/auth.php';
 
-$pageTitle = 'Users';
+$pageTitle = 'Registered Users';
 $activeNav = 'users';
-
-$q = trim((string) ($_GET['q'] ?? ''));
-$status = (string) ($_GET['status'] ?? 'all');
-if (!in_array($status, ['all', 'active', 'inactive', 'never'], true)) {
-    $status = 'all';
-}
+$q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$q = preg_match('/\A.{0,254}/su', $q, $match) ? $match[0] : '';
 $page = adminPageNumber();
 $dbError = '';
 $users = [];
+$totalRegistered = 0;
 $totalRows = 0;
 $totalPages = 1;
+$filterParams = $q === '' ? [] : ['q' => $q];
+$filter = $q === '' ? '' : ' WHERE (LOCATE(?, display_name) > 0 OR LOCATE(?, email) > 0)';
+$params = $q === '' ? [] : [$q, $q];
+$order = ' ORDER BY created_at DESC, id DESC';
+$columns = 'firebase_uid, display_name, email, created_at';
 
-$summary = [
-    'total' => 0,
-    'active' => 0,
-    'new' => 0,
-    'never' => 0,
-];
+if (adminIsPost()) {
+    adminVerifyCsrf();
+    if (($_POST['action'] ?? null) !== 'export') {
+        adminRedirect('users.php');
+    }
+
+    try {
+        $export = db()->prepare("SELECT $columns FROM users" . $filter . $order);
+        $export->execute($params);
+        $export->bind_result($uid, $name, $email, $createdAt);
+    } catch (Throwable $error) {
+        error_log('User CSV export failed: ' . $error->getMessage());
+        adminFlash('error', 'The export could not be generated. Please try again.');
+        adminRedirect('users.php');
+    }
+
+    session_write_close();
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="gawhype-registered-users.csv"');
+    $csv = fopen('php://output', 'w');
+    fwrite($csv, "\xEF\xBB\xBF");
+    fputcsv($csv, ['User ID', 'Full Name', 'Email Address', 'Registration Date'], ',', '"', '');
+    $csvText = static function (?string $value): string {
+        $value ??= '';
+        // Neutralize spreadsheet formulas, including those after whitespace.
+        return preg_match('/\A(?:[\x09\x0A\x0D]|\s*[=+\-@＝＋－＠])/u', $value) ? "'" . $value : $value;
+    };
+
+    while ($export->fetch()) {
+        fputcsv($csv, [$csvText($uid), $csvText($name), $csvText($email), $createdAt], ',', '"', '');
+    }
+    fclose($csv);
+    $export->close();
+    exit;
+}
 
 try {
-    $conn = db();
-
-    $summaryRow = $conn->query(
-        "SELECT
-            COUNT(*) AS total,
-            SUM(last_login_at IS NOT NULL AND last_login_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS active,
-            SUM(created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS new,
-            SUM(last_login_at IS NULL) AS never
-         FROM users"
-    )->fetch_assoc();
-
-    if (is_array($summaryRow)) {
-        foreach ($summary as $key => $value) {
-            $summary[$key] = (int) ($summaryRow[$key] ?? 0);
-        }
-    }
-
-    $where = [];
-    $types = '';
-    $values = [];
-
+    $connection = db();
+    $totalRegistered = (int) $connection->query('SELECT COUNT(*) FROM users')->fetch_row()[0];
+    $totalRows = $totalRegistered;
     if ($q !== '') {
-        $where[] = '(u.display_name LIKE ? OR u.email LIKE ? OR u.firebase_uid LIKE ?)';
-        $like = '%' . $q . '%';
-        $types .= 'sss';
-        array_push($values, $like, $like, $like);
+        $count = $connection->prepare('SELECT COUNT(*) FROM users' . $filter);
+        $count->execute($params);
+        $totalRows = (int) $count->get_result()->fetch_row()[0];
+        $count->close();
     }
-
-    if ($status === 'active') {
-        $where[] = 'u.last_login_at IS NOT NULL AND u.last_login_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
-    } elseif ($status === 'inactive') {
-        $where[] = 'u.last_login_at IS NOT NULL AND u.last_login_at < DATE_SUB(NOW(), INTERVAL 30 DAY)';
-    } elseif ($status === 'never') {
-        $where[] = 'u.last_login_at IS NULL';
-    }
-
-    $whereSql = $where === [] ? '1 = 1' : implode(' AND ', $where);
-
-    $countStatement = $conn->prepare('SELECT COUNT(*) AS total FROM users u WHERE ' . $whereSql);
-    if ($types !== '') {
-        $countStatement->bind_param($types, ...$values);
-    }
-    $countStatement->execute();
-    $totalRows = (int) ($countStatement->get_result()->fetch_assoc()['total'] ?? 0);
-    $countStatement->close();
 
     $totalPages = max(1, (int) ceil($totalRows / ADMIN_PER_PAGE));
     $page = min($page, $totalPages);
-    $offset = ($page - 1) * ADMIN_PER_PAGE;
-
-    $listTypes = $types . 'ii';
-    $listValues = array_merge($values, [ADMIN_PER_PAGE, $offset]);
-
-    $listStatement = $conn->prepare(
-        'SELECT u.firebase_uid, u.email, u.display_name, u.created_at, u.last_login_at,
-                (SELECT COUNT(*) FROM login_history lh
-                    WHERE lh.firebase_uid = u.firebase_uid AND lh.login_status = \'success\') AS login_count,
-                (SELECT COUNT(*) FROM user_activity a
-                    WHERE a.firebase_uid = u.firebase_uid) AS activity_count
-         FROM users u
-         WHERE ' . $whereSql . '
-         ORDER BY u.created_at DESC, u.id DESC
-         LIMIT ? OFFSET ?'
-    );
-    $listStatement->bind_param($listTypes, ...$listValues);
-    $listStatement->execute();
-    $users = $listStatement->get_result()->fetch_all(MYSQLI_ASSOC);
-    $listStatement->close();
+    $list = $connection->prepare("SELECT $columns FROM users" . $filter . $order . ' LIMIT ? OFFSET ?');
+    $list->execute([...$params, ADMIN_PER_PAGE, ($page - 1) * ADMIN_PER_PAGE]);
+    $users = $list->get_result()->fetch_all(MYSQLI_ASSOC);
+    $list->close();
 } catch (Throwable $error) {
-    $dbError = 'The user list could not be loaded. Check the database connection and import database_schema.sql if the tables are missing.';
-    error_log('Admin users error: ' . $error->getMessage());
+    $dbError = 'The user list could not be loaded. Please try again.';
+    error_log('Registered users query failed: ' . $error->getMessage());
 }
 
-$filterParams = ['q' => $q, 'status' => $status];
+$refreshUrl = 'users.php?' . http_build_query($filterParams + ['page' => $page]);
+$exportUrl = 'users.php' . ($filterParams ? '?' . http_build_query($filterParams) : '');
 
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
-    <div>
-        <h1>Users</h1>
-        <p>Registered GAWHYPE members, their sign-in status, and a shortcut into each member's full activity history.</p>
+    <div><h1>Registered Users</h1></div>
+    <div class="page-actions">
+        <a class="btn btn-secondary" href="<?= adminEscape($refreshUrl) ?>">Refresh records</a>
+        <form method="post" action="<?= adminEscape($exportUrl) ?>">
+            <?= adminCsrfField() ?>
+            <button class="btn btn-primary" name="action" value="export" type="submit">Export CSV</button>
+        </form>
     </div>
 </div>
 
-<?php if ($dbError !== ''): ?>
-    <div class="admin-flash admin-flash-error" role="alert"><span><?= adminEscape($dbError) ?></span></div>
-<?php endif; ?>
-
-<section class="settings-summary" aria-label="User summary">
-    <div class="summary-tile"><span>Total users</span><strong><?= adminFormatNumber($summary['total']) ?></strong></div>
-    <div class="summary-tile"><span>Active (30 days)</span><strong><?= adminFormatNumber($summary['active']) ?></strong></div>
-    <div class="summary-tile"><span>New (7 days)</span><strong><?= adminFormatNumber($summary['new']) ?></strong></div>
-    <div class="summary-tile"><span>Never signed in</span><strong><?= adminFormatNumber($summary['never']) ?></strong></div>
-</section>
-
-<form class="filter-panel" method="get" action="users.php">
-    <div class="filter-bar">
-        <div class="filter-field">
-            <label for="userSearch">Search</label>
-            <input class="input" type="search" id="userSearch" name="q" value="<?= adminEscape($q) ?>" placeholder="Name, email, or user ID">
-        </div>
-        <div class="filter-field">
-            <label for="userStatus">Account status</label>
-            <select class="select" id="userStatus" name="status">
-                <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>All users</option>
-                <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active in last 30 days</option>
-                <option value="inactive" <?= $status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                <option value="never" <?= $status === 'never' ? 'selected' : '' ?>>Never signed in</option>
-            </select>
-        </div>
-        <div class="filter-actions">
-            <button class="btn btn-primary" type="submit">Apply filters</button>
-            <a class="btn btn-secondary" href="users.php">Reset</a>
-        </div>
+<form class="filter-panel filter-bar user-search" method="get" action="users.php">
+    <div class="filter-field">
+        <label for="user-search">Search by name or email address</label>
+        <input class="input" type="search" id="user-search" name="q" value="<?= adminEscape($q) ?>" maxlength="254">
+    </div>
+    <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <?php if ($q !== ''): ?>
+            <a class="btn btn-secondary" href="users.php">Clear search</a>
+        <?php endif; ?>
     </div>
 </form>
 
-<article class="panel">
-    <div class="panel-head">
-        <div>
-            <h2>Member directory</h2>
-            <p><?= adminFormatNumber($totalRows) ?> user<?= $totalRows === 1 ? '' : 's' ?> found<?= $q !== '' ? ' for your search' : '' ?>.</p>
-        </div>
-        <span class="count-note">Page <?= $page ?> of <?= $totalPages ?></span>
-    </div>
+<div data-user-directory <?= $dbError === '' ? 'data-directory-ready' : '' ?>>
+    <?php if ($dbError !== ''): ?>
+        <div class="admin-flash admin-flash-error" role="alert"><?= adminEscape($dbError) ?></div>
+    <?php else: ?>
+        <article class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2><?= adminFormatNumber($totalRegistered) ?> registered <?= $totalRegistered === 1 ? 'user' : 'users' ?></h2>
+                    <?php if ($q !== ''): ?>
+                        <p><?= adminFormatNumber($totalRows) ?> matching <?= $totalRows === 1 ? 'record' : 'records' ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
 
-    <div class="table-wrap">
-        <table class="admin-table">
-            <thead>
-                <tr>
-                    <th>User</th>
-                    <th>Email</th>
-                    <th>Registered</th>
-                    <th>Last login</th>
-                    <th>Status</th>
-                    <th><span class="visually-hidden">Actions</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if ($users === []): ?>
-                    <tr><td class="row-empty" colspan="6">No users match these filters yet.</td></tr>
-                <?php else: ?>
-                    <?php foreach ($users as $user): ?>
-                        <?php
-                        [$statusLabel, $statusBadge] = adminUserStatus($user['last_login_at'] ?? null);
-                        $uid = (string) $user['firebase_uid'];
-                        $name = trim((string) ($user['display_name'] ?? ''));
-                        ?>
-                        <tr>
-                            <td>
-                                <a class="cell-title" href="user.php?uid=<?= rawurlencode($uid) ?>"><?= adminEscape($name !== '' ? $name : 'Unnamed member') ?></a>
-                                <span class="cell-sub mono"><span class="hash" title="<?= adminEscape($uid) ?>"><?= adminEscape($uid) ?></span></span>
-                            </td>
-                            <td><?= adminEscape($user['email']) ?></td>
-                            <td class="cell-nowrap">
-                                <?= adminEscape(adminDate($user['created_at'])) ?>
-                                <span class="cell-sub"><?= adminFormatNumber($user['login_count'] ?? 0) ?> login<?= (int) ($user['login_count'] ?? 0) === 1 ? '' : 's' ?> · <?= adminFormatNumber($user['activity_count'] ?? 0) ?> action<?= (int) ($user['activity_count'] ?? 0) === 1 ? '' : 's' ?></span>
-                            </td>
-                            <td class="cell-nowrap">
-                                <?= adminEscape(adminDateTime($user['last_login_at'])) ?>
-                            </td>
-                            <td><span class="badge <?= adminEscape($statusBadge) ?>"><?= adminEscape($statusLabel) ?></span></td>
-                            <td class="cell-nowrap">
-                                <a class="btn btn-secondary btn-sm" href="user.php?uid=<?= rawurlencode($uid) ?>">View</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <?= adminPagination($page, $totalPages, $filterParams) ?>
-</article>
-
+            <?php if ($users === []): ?>
+                <div class="empty-state"><strong><?= $q === '' ? 'No registered users yet' : 'No users match your search' ?></strong></div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">User ID</th>
+                                <th scope="col">Full Name</th>
+                                <th scope="col">Email Address</th>
+                                <th scope="col">Registration Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($users as $user): ?>
+                                <tr>
+                                    <td><a class="panel-link" href="user.php?uid=<?= rawurlencode($user['firebase_uid']) ?>" aria-label="View details for <?= adminEscape($user['email']) ?>"><?= adminEscape($user['firebase_uid']) ?></a></td>
+                                    <td><?= adminEscape($user['display_name'] ?: '—') ?></td>
+                                    <td><?= adminEscape($user['email']) ?></td>
+                                    <td class="cell-nowrap"><?= adminEscape(adminDate($user['created_at'])) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?= adminPagination($page, $totalPages, $filterParams) ?>
+            <?php endif; ?>
+        </article>
+    <?php endif; ?>
+</div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

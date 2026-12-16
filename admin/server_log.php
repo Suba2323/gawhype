@@ -12,6 +12,7 @@ if (is_string($requestPath) && str_ends_with(rtrim($requestPath, '/'), '/server_
 
 define('APP_SKIP_REQUEST_LOG', true);
 require_once __DIR__ . '/includes/bootstrap.php';
+requireAdminAuth();
 require_once __DIR__ . '/includes/server_log.php';
 
 $logUrl = is_string($requestPath) && str_ends_with(rtrim($requestPath, '/'), '/server/log')

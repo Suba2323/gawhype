@@ -1,3 +1,5 @@
+@import url("../../css/motion.css?v=1");
+
 /* ==========================================================================
    GAWHYPE Admin Console
    Brand: plum / berry / rose on a warm cream canvas
@@ -546,6 +548,31 @@ img {
 .metric-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-strong);
+}
+
+.admin-overview .metric-card {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.admin-overview .metric-label {
+    color: var(--plum);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.admin-overview .metric-unavailable {
+    font-size: 18px;
+}
+
+.user-search.filter-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media (max-width: 640px) {
+    .user-search.filter-bar { grid-template-columns: 1fr; }
 }
 
 .metric-card::after {

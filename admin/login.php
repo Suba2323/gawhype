@@ -3,12 +3,14 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/../config/firebase_auth.php';
 require_once __DIR__ . '/../config/activity.php';
+require_once __DIR__ . '/../config/user_profiles.php';
 
 if (isAdminSession()) {
     adminRedirect('dashboard.php');
 }
 
-$redirect = adminSafeAdminRedirect($_GET['redirect'] ?? 'dashboard.php');
+$redirect = adminSafeAdminRedirect(is_string($_GET['redirect'] ?? null) ? $_GET['redirect'] : null);
+$resetMode = adminIsPost() ? ($_POST['action'] ?? null) === 'reset' : ($_GET['reset'] ?? null) === '1';
 $email = '';
 $error = '';
 $notice = '';
@@ -30,12 +32,25 @@ if ($currentEmail !== '' && !isAdminSession()) {
 if (adminIsPost()) {
     adminVerifyCsrf();
 
-    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
-    $password = (string) ($_POST['password'] ?? '');
-    $redirect = adminSafeAdminRedirect($_POST['redirect'] ?? 'dashboard.php');
+    $email = strtolower(trim(is_string($_POST['email'] ?? null) ? $_POST['email'] : ''));
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $redirect = adminSafeAdminRedirect(is_string($_POST['redirect'] ?? null) ? $_POST['redirect'] : null);
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Enter a valid administrator email address.';
+    } elseif ($resetMode) {
+        $notice = 'If that address belongs to a configured administrator account, Firebase will send a password reset link.';
+        if (in_array($email, adminEmails(), true) && time() >= (int) ($_SESSION['admin_reset_after'] ?? 0)) {
+            $_SESSION['admin_reset_after'] = time() + 60;
+            try {
+                $reset = firebaseAuthRequest('accounts:sendOobCode', ['requestType' => 'PASSWORD_RESET', 'email' => $email]);
+                if ($reset['status'] !== 200) {
+                    error_log('Admin password reset rejected: ' . firebaseErrorCode($reset));
+                }
+            } catch (Throwable $resetError) {
+                error_log('Admin password reset failed: ' . $resetError->getMessage());
+            }
+        }
     } elseif ($password === '' || strlen($password) > 4096) {
         $error = 'Enter your administrator password.';
     } elseif (!$adminConfigured) {
@@ -152,18 +167,7 @@ if (adminIsPost()) {
                         startAdminSession($user);
 
                         try {
-                            $saveUser = $conn->prepare(
-                                'INSERT INTO users (firebase_uid, email, display_name, last_login_at)
-                                 VALUES (?, ?, NULLIF(?, \'\'), NOW())
-                                 ON DUPLICATE KEY UPDATE
-                                    email = VALUES(email),
-                                    display_name = COALESCE(NULLIF(VALUES(display_name), \'\'), display_name),
-                                    last_login_at = NOW()'
-                            );
-                            $displayName = trim((string) ($user['displayName'] ?? ''));
-                            $saveUser->bind_param('sss', $firebaseUid, $userEmail, $displayName);
-                            $saveUser->execute();
-                            $saveUser->close();
+                            saveFirebaseProfile($conn, $user, true);
 
                             $sessionHash = hash('sha256', session_id());
                             $ipAddress = substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
@@ -202,8 +206,8 @@ if (adminIsPost()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#481837">
     <meta name="robots" content="noindex, nofollow">
-    <title>Administrator sign in | GAWHYPE</title>
-    <link rel="stylesheet" href="css/admin.css?v=1">
+    <title><?= $resetMode ? 'Reset administrator password' : 'Administrator sign in' ?> | GAWHYPE</title>
+    <link rel="stylesheet" href="css/admin.css?v=5">
 </head>
 <body class="admin-auth-body">
 <main class="admin-auth-shell">
@@ -237,8 +241,8 @@ if (adminIsPost()) {
     <section class="auth-form-panel">
         <div class="auth-card-head">
             <span class="auth-badge">Secure area</span>
-            <h2>Administrator sign in</h2>
-            <p>Use an authorised Firebase administrator account.</p>
+            <h2><?= $resetMode ? 'Reset administrator password' : 'Administrator sign in' ?></h2>
+            <p><?= $resetMode ? 'Enter the email address for your administrator account.' : 'Use an authorised Firebase administrator account.' ?></p>
         </div>
 
         <?php if ($notice !== ''): ?>
@@ -257,6 +261,7 @@ if (adminIsPost()) {
 
         <form class="auth-form" method="post" action="login.php" novalidate>
             <?= adminCsrfField() ?>
+            <input type="hidden" name="action" value="<?= $resetMode ? 'reset' : 'login' ?>">
             <input type="hidden" name="redirect" value="<?= adminEscape($redirect) ?>">
 
             <div class="auth-field">
@@ -269,6 +274,7 @@ if (adminIsPost()) {
                 </div>
             </div>
 
+            <?php if (!$resetMode): ?>
             <div class="auth-field">
                 <label for="adminPassword">Password</label>
                 <div class="auth-input-wrap">
@@ -282,12 +288,14 @@ if (adminIsPost()) {
                     </button>
                 </div>
             </div>
+            <?php endif; ?>
 
             <button class="auth-submit" type="submit" <?= $adminConfigured ? '' : 'disabled' ?>>
-                Sign in to console
+                <?= $resetMode ? 'Send reset link' : 'Sign in to console' ?>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
 
+            <a class="panel-link" href="login.php?<?= adminEscape(http_build_query($resetMode ? ['redirect' => $redirect] : ['reset' => '1', 'redirect' => $redirect])) ?>"><?= $resetMode ? 'Back to administrator sign in' : 'Forgot password?' ?></a>
             <div class="auth-form-foot">
                 <span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>

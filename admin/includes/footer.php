@@ -6,6 +6,6 @@
         </footer>
     </div>
 </div>
-<script src="js/admin.js?v=1" defer></script>
+<script src="js/admin.js?v=2" defer></script>
 </body>
 </html>
