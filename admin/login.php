@@ -193,8 +193,14 @@ if (adminIsPost()) {
                 }
             }
         } catch (Throwable $loginError) {
-            error_log('Admin login error: ' . $loginError->getMessage());
-            $error = 'Administrator sign-in is unavailable. Check the database, Firebase API key, and PHP OpenSSL extension.';
+            error_log('Admin login error (' . get_class($loginError) . ', ' . $loginError->getCode() . '): ' . $loginError->getMessage());
+            if ($loginError instanceof mysqli_sql_exception || !extension_loaded('mysqli')) {
+                $error = 'Administrator sign-in could not access the login database. Contact the site administrator.';
+            } elseif (basename($loginError->getFile()) === 'firebase_auth.php') {
+                $error = 'The server could not verify your account with Firebase. Please try again later.';
+            } else {
+                $error = 'Administrator sign-in is unavailable. Contact the site administrator to check the server log.';
+            }
         }
     }
 }
